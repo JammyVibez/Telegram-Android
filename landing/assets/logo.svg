@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Snapgram">
+  <defs>
+    <linearGradient id="sg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset=".55" stop-color="#6C4CF1"/>
+      <stop offset="1" stop-color="#FF4D8D"/>
+    </linearGradient>
+    <linearGradient id="sg-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset=".55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="62" fill="url(#sg-bg)"/>
+  <rect width="256" height="256" rx="62" fill="url(#sg-gloss)"/>
+  <path fill="#ffffff" fill-rule="evenodd"
+        d="M94 56h68a34 34 0 0 1 34 34v48a34 34 0 0 1-34 34h-34l-30 26 6-26h-10a34 34 0 0 1-34-34V90a34 34 0 0 1 34-34z
+           M140 76 104 122h22l-10 38 36-48h-22z"/>
+</svg>

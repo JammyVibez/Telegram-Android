@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapgram</title>
+<meta name="theme-color" content="#07060F">
+<style>
+:root {
+  --ink: #07060F;
+  --ink-2: #0D0A1C;
+  --panel: #141027;
+  --panel-2: #1B1633;
+  --line: rgba(255, 255, 255, .09);
+  --line-2: rgba(255, 255, 255, .16);
+  --text: #F6F4FF;
+  --muted: #A9A2C6;
+  --violet: #6C4CF1;
+  --pink: #FF4D8D;
+  --mint: #22E0A1;
+  --grad: linear-gradient(100deg, #A78BFA, #8B6BFF 40%, #FF6FA5);
+  --grad-btn: linear-gradient(135deg, #7C5CFF, #6C4CF1 45%, #E24B8F);
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --display: 'Sora', 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #05040B; color: var(--text);
+  font-family: var(--font); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: grid; place-items: center;
+}
+button { font: inherit; color: inherit; }
+input { font: inherit; }
+svg { display: block; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.online { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); display: inline-block; }
+
+.shell {
+  position: relative; width: 100%; max-width: 440px; height: 100dvh; max-height: 900px;
+  background: radial-gradient(120% 55% at 50% 0%, #171130, #0A0817 55%, #06050D);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 40px 100px -40px #000;
+}
+@media (min-width: 900px) { .shell { border-radius: 32px; height: min(900px, 94dvh); } }
+
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.screen[hidden] { display: none; }
+.screen:not([hidden]) { animation: slide .32s var(--ease) both; }
+@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
+
+.mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--grad-btn); box-shadow: 0 8px 22px -8px rgba(124, 92, 255, .9), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.mark svg { width: 100%; height: 100%; color: #fff; }
+.mark--sm { width: 28px; height: 28px; border-radius: 9px; }
+
+/* ---------- onboarding ---------- */
+.screen--onboard { padding: 34px 26px 46px; justify-content: space-between; }
+.onboard__bg { position: absolute; inset: 0; background: radial-gradient(70% 50% at 20% 0%, rgba(124, 92, 255, .4), transparent 60%), radial-gradient(60% 50% at 100% 40%, rgba(255, 77, 141, .28), transparent 65%); pointer-events: none; }
+.onboard__inner { position: relative; display: grid; gap: 24px; }
+.mini-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+.onboard__copy h1 { font-family: var(--display); font-size: 2.1rem; line-height: 1.05; letter-spacing: -.04em; margin: 0; }
+.onboard__copy p { color: var(--muted); margin: 12px 0 0; font-size: .95rem; }
+.onboard__form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12px; font-weight: 600; color: #C7BFF0; }
+.field input {
+  height: 50px; padding: 0 16px; border-radius: 14px; color: var(--text);
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line-2);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.field input::placeholder { color: #7D769B; }
+.field input:focus { outline: none; border-color: #9B85FF; box-shadow: 0 0 0 4px rgba(124, 92, 255, .18); background: rgba(255, 255, 255, .09); }
+.field em { color: #FF8FA8; font-size: 12px; font-style: normal; min-height: 0; }
+.btn { height: 52px; border: 0; border-radius: 999px; font-weight: 600; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s; }
+.btn--primary { background: var(--grad-btn); color: #fff; box-shadow: 0 14px 34px -14px rgba(124, 92, 255, .9), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn--primary:hover { transform: translateY(-1px); }
+.fine { font-size: 11.5px; color: #7D769B; text-align: center; margin: 0; }
+
+/* ---------- topbar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 10px; }
+.topbar__brand { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-size: 17px; letter-spacing: -.03em; }
+.topbar__actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.icon-btn:hover { background: rgba(255, 255, 255, .1); }
+.avatar-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: linear-gradient(140deg, #C9B8FF, #8B6BFF); color: #12082A; font-weight: 700; font-family: var(--display); cursor: pointer; }
+
+/* ---------- stories ---------- */
+.stories { display: flex; gap: 14px; padding: 8px 18px 16px; overflow-x: auto; scrollbar-width: none; }
+.stories::-webkit-scrollbar { display: none; }
+.story { display: grid; justify-items: center; gap: 6px; flex: none; width: 64px; cursor: pointer; border: 0; background: none; padding: 0; color: inherit; font: inherit; }
+.story__ring { width: 58px; height: 58px; border-radius: 50%; padding: 2.5px; background: conic-gradient(from 180deg, #FF4D8D, #6C4CF1, #22E0A1, #FF4D8D); }
+.story--me .story__ring { background: var(--line-2); }
+.story__face { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; color: #12082A; border: 2.5px solid var(--ink-2); font-size: 16px; }
+.story span { font-size: 11px; color: var(--muted); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.list-head { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 20px 8px; font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .02em; }
+.list-head__hint { font-family: var(--font); font-weight: 400; font-size: 11px; color: #6F6890; }
+
+/* ---------- chat list ---------- */
+.chats { list-style: none; margin: 0; padding: 0 8px 90px; overflow-y: auto; flex: 1; }
+.chat-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; cursor: pointer; transition: background .18s; }
+.chat-row:hover { background: rgba(255, 255, 255, .055); }
+.chat-row__face { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; color: #12082A; flex: none; }
+.chat-row__body { flex: 1; min-width: 0; }
+.chat-row__body b { display: block; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+.chat-row__body small { display: block; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-row__meta { display: grid; justify-items: end; gap: 6px; flex: none; }
+.chat-row__meta time { font-size: 11px; color: #6F6890; }
+.chat-row__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--grad-btn); font-size: 11px; font-weight: 700; color: #fff; }
+
+/* ---------- tabs ---------- */
+.tabs {
+  position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(10, 8, 23, 0), rgba(10, 8, 23, .95) 40%);
+  backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+}
+.tab { border: 0; background: none; color: #6F6890; font-size: 10.5px; font-weight: 600; padding: 7px 0 6px; border-radius: 11px; cursor: pointer; display: grid; justify-items: center; gap: 3px; transition: color .2s, background .2s; }
+.tab svg { width: 19px; height: 19px; }
+.tab.is-active { color: var(--text); background: rgba(255, 255, 255, .06); }
+
+/* ---------- conversation ---------- */
+.screen--chat { background: radial-gradient(120% 50% at 50% 0%, #191233, #0A0817 60%); }
+.chatbar { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); background: rgba(10, 8, 23, .7); backdrop-filter: blur(12px); }
+.chatbar__avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, #A9F5D6, #4ED8A9); color: #0A2A20; font-weight: 700; font-family: var(--display); }
+.chatbar__meta { flex: 1; display: grid; line-height: 1.25; }
+.chatbar__meta b { font-size: 14.5px; font-weight: 600; }
+.chatbar__meta small { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.thread { flex: 1; overflow-y: auto; padding: 18px 14px 10px; display: flex; flex-direction: column; gap: 7px; }
+.bubble { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; animation: rise .32s var(--ease) both; }
+.bubble--in { align-self: flex-start; background: #211A3B; border-bottom-left-radius: 5px; }
+.bubble--out { align-self: flex-end; background: linear-gradient(135deg, #7C5CFF, #6C4CF1 60%, #B94E93); border-bottom-right-radius: 5px; }
+.bubble--time { align-self: center; font-size: 10.5px; color: #6F6890; background: rgba(255, 255, 255, .05); padding: 3px 10px; border-radius: 999px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; border-radius: 16px; background: #211A3B; border-bottom-left-radius: 5px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #8E82C9; animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .18s; }
+.typing i:nth-child(3) { animation-delay: .36s; }
+@keyframes blink { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+
+.composer { display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(10, 8, 23, .9); }
+.composer input { flex: 1; height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--text); }
+.composer input:focus { outline: none; border-color: #9B85FF; }
+.send { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--grad-btn); display: grid; place-items: center; cursor: pointer; }
+.send svg { width: 18px; height: 18px; color: #fff; }
+
+/* ---------- me ---------- */
+.screen--me { padding-bottom: 20px; overflow-y: auto; }
+.me__card { margin: 12px 18px 0; padding: 26px 22px; border-radius: 24px; border: 1px solid var(--line-2); background: linear-gradient(150deg, rgba(124, 92, 255, .3), rgba(255, 77, 141, .18)); display: grid; justify-items: center; gap: 6px; }
+.me__avatar { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, #C9B8FF, #8B6BFF); color: #12082A; font-family: var(--display); font-size: 28px; font-weight: 700; }
+.me__name { font-family: var(--display); font-size: 19px; }
+.me__handle { font-size: 13px; color: #E2DCFF; }
+.me__number { margin-top: 14px; width: 100%; padding: 14px; border-radius: 16px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .18); display: grid; justify-items: center; gap: 2px; }
+.me__number small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #C9C1E8; }
+.me__number strong { font-family: var(--display); font-size: 24px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.me__email { font-size: 12.5px; color: #C9C1E8; margin-top: 8px; }
+.ghost-btn { margin-top: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .1); font-size: 12px; cursor: pointer; }
+.ghost-btn:hover { background: rgba(255, 255, 255, .18); }
+.ghost-btn--danger { margin: 18px auto 0; display: block; border-color: rgba(255, 77, 141, .4); color: #FF9DBE; background: rgba(255, 77, 141, .1); }
+.me__rows { margin: 18px 18px 0; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; }
+.me__rows > div { display: flex; justify-content: space-between; padding: 14px 16px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.me__rows > div:last-child { border-bottom: 0; }
+.me__rows .ok { color: var(--mint); font-style: normal; font-size: 12.5px; }
+
+.snack {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px);
+  padding: 10px 18px; border-radius: 999px; background: rgba(20, 16, 39, .96);
+  border: 1px solid var(--line-2); font-size: 13px; opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .3s var(--ease); z-index: 10;
+}
+.snack.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <!-- onboarding -->
+  <section class="screen screen--onboard" id="onboard">
+    <div class="onboard__bg" aria-hidden="true"></div>
+    <a class="mini-brand" href="index.html">
+      <span class="mark"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#glyph"></use></svg></span>
+      <span>Snapgram</span>
+    </a>
+    <div class="onboard__inner">
+      <div class="onboard__copy">
+        <h1>Chat at the<br><span class="grad">speed of now.</span></h1>
+        <p>Sign up with your email. We generate your Snapgram Number instantly — no SIM, no SMS.</p>
+      </div>
+      <form class="onboard__form" id="onboardForm" novalidate>
+        <label class="field" for="obEmail">
+          <span>Email address</span>
+          <input id="obEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+          <em id="obErr" role="alert"></em>
+        </label>
+        <label class="field" for="obName">
+          <span>Display name</span>
+          <input id="obName" type="text" maxlength="24" placeholder="Alex Rivera" autocomplete="nickname">
+        </label>
+        <button class="btn btn--primary" type="submit">Create my Snapgram</button>
+        <p class="fine">By continuing you agree to the Terms and Privacy Policy.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- chats -->
+  <section class="screen screen--home" id="home" hidden>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="mark mark--sm"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#glyph"></use></svg></span>
+        <b>Snapgram</b>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        <button class="avatar-btn" id="meBtn" aria-label="Your profile">A</button>
+      </div>
+    </header>
+
+    <div class="stories" id="stories" aria-label="Stories"></div>
+
+    <div class="list-head"><span>Chats</span><span class="list-head__hint">end-to-end encrypted</span></div>
+    <ul class="chats" id="chatList"></ul>
+
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab is-active" data-tab="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12Z"/></svg>Chats</button>
+      <button class="tab" data-tab="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3.2"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>Stories</button>
+      <button class="tab" data-tab="calls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></svg>Calls</button>
+      <button class="tab" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/></svg>Me</button>
+    </nav>
+  </section>
+
+  <!-- conversation -->
+  <section class="screen screen--chat" id="conversation" hidden>
+    <header class="chatbar">
+      <button class="icon-btn" id="backBtn" aria-label="Back">‹</button>
+      <span class="chatbar__avatar" id="peerAvatar">M</span>
+      <div class="chatbar__meta"><b id="peerName">Maya</b><small id="peerStatus"><i class="online"></i> online</small></div>
+      <button class="icon-btn" aria-label="Call">☎</button>
+    </header>
+    <div class="thread" id="thread"></div>
+    <form class="composer" id="composer">
+      <input id="msgInput" type="text" placeholder="Message…" autocomplete="off" aria-label="Message">
+      <button class="send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"></use></svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- me -->
+  <section class="screen screen--me" id="me" hidden>
+    <header class="topbar">
+      <button class="icon-btn" id="meBack" aria-label="Back">‹</button>
+      <b>Your profile</b>
+      <span></span>
+    </header>
+    <div class="me__card">
+      <div class="me__avatar" id="meAvatar">A</div>
+      <b class="me__name" id="meName">Alex Rivera</b>
+      <span class="me__handle" id="meHandle">@alex.7390</span>
+      <div class="me__number">
+        <small>Snapgram Number</small>
+        <strong id="meNumber">0000 0000</strong>
+        <button class="ghost-btn" id="copyMine" type="button">Copy</button>
+      </div>
+      <p class="me__email" id="meEmail">you@example.com</p>
+    </div>
+    <div class="me__rows">
+      <div><span>Verified email</span><i class="ok">✓</i></div>
+      <div><span>End-to-end encryption</span><i class="ok">On</i></div>
+      <div><span>Read receipts</span><i class="ok">On</i></div>
+    </div>
+    <button class="ghost-btn ghost-btn--danger" id="signOut" type="button">Reset demo account</button>
+  </section>
+</div>
+
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="glyph" viewBox="0 0 256 256">
+    <path fill="currentColor" fill-rule="evenodd"
+      d="M94 48h68a42 42 0 0 1 42 42v36a42 42 0 0 1-42 42h-42l-46 32 8-32h-6a42 42 0 0 1-42-42V90a42 42 0 0 1 42-42zm56 22-40 54h23l-11 32 40-54h-23z"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></symbol>
+</defs></svg>
+
+<script>
+/* Snapgram web app — onboarding, chats, conversation */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const STORE = 'snapgram.profile';
+
+  /* same deterministic algorithm as the landing page / Android client */
+  const fnv1a = (str, seed = 0x811c9dc5) => {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  };
+  const makeNumber = (email) => {
+    const norm = String(email).trim().toLowerCase();
+    const a = fnv1a(norm);
+    const b = fnv1a(norm, 0x9e3779b9);
+    const c = fnv1a(`sg:${norm}`);
+    return `${1000 + (a % 9000)} ${1000 + (((b ^ c) >>> 0) % 9000)}`;
+  };
+  const makeHandle = (name, email, number) => {
+    const clean = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+    return `@${(clean(name) || clean(String(email).split('@')[0]) || 'you').slice(0, 14)}.${number.slice(-4)}`;
+  };
+  const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(v).trim());
+
+  const store = {
+    read() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } },
+    write(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* ignore */ } },
+    clear() { try { localStorage.removeItem(STORE); } catch { /* ignore */ } },
+  };
+
+  const snack = $('#snack');
+  let snackTimer;
+  const toast = (msg) => {
+    snack.textContent = msg;
+    snack.classList.add('is-on');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => snack.classList.remove('is-on'), 2200);
+  };
+
+  const PEOPLE = [
+    { id: 'maya', name: 'Maya Chen', initial: 'M', hue: 'linear-gradient(140deg,#A9F5D6,#4ED8A9)', ink: '#0A2A20', last: 'sent a photo', time: '9:41', unread: 2, replies: ['haha yes!', 'sending you the shots now', 'ok but have you tried the new call quality?', 'haha'] },
+    { id: 'ava', name: 'Ava Lindqvist', initial: 'A', hue: 'linear-gradient(140deg,#FFD98A,#FFA86B)', ink: '#2A1602', last: 'that story was unreal', time: '9:38', unread: 0, replies: ['thank you!!', 'shot it on the new camera mode', 'we should shoot together this weekend'] },
+    { id: 'jonah', name: 'Jonah Park', initial: 'J', hue: 'linear-gradient(140deg,#C9B8FF,#8B6BFF)', ink: '#12082A', last: 'voice note · 0:12', time: '9:12', unread: 0, replies: ['listening now', 'ok that is a great idea', 'count me in'] },
+    { id: 'sara', name: 'Sara Okafor', initial: 'S', hue: 'linear-gradient(140deg,#FFB6CE,#FF5C93)', ink: '#2A0716', last: 'your number works', time: '8:54', unread: 1, replies: ['adding you now', 'the number thing is so much better', 'no more asking for digits'] },
+    { id: 'kai', name: 'Kai Mensah', initial: 'K', hue: 'linear-gradient(140deg,#9BE7FF,#3FB8F5)', ink: '#04212E', last: 'voice note · 0:34', time: '8:12', unread: 0, replies: ['sounds good', 'sending the file now', 'let us do 8pm'] },
+    { id: 'noah', name: 'Noah Silva', initial: 'N', hue: 'linear-gradient(140deg,#FFE28A,#FFB020)', ink: '#2A1A00', last: 'see you at 8', time: '7:58', unread: 0, replies: ['perfect', 'bringing the camera', 'see you there'] },
+    { id: 'lena', name: 'Lena Fischer', initial: 'L', hue: 'linear-gradient(140deg,#B9F5C9,#3FD98A)', ink: '#062A16', last: 'liked your story', time: '7:40', unread: 0, replies: ['that shot was gorgeous', 'teach me the filter', 'ok sending mine'] },
+    { id: 'snapgram', name: 'Snapgram', initial: 'S', hue: 'linear-gradient(140deg,#8B6BFF,#FF4D8D)', ink: '#fff', last: 'Your Snapgram Number is ready', time: '8:30', unread: 0, replies: ['Welcome to Snapgram! Tap a chat to start messaging.'] },
+  ];
+
+  const screens = {
+    onboard: $('#onboard'), home: $('#home'), chat: $('#conversation'), me: $('#me'),
+  };
+  const show = (name) => {
+    Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
+  };
+
+  let profile = store.read();
+  let activePeer = null;
+
+  /* ---------------- onboarding ---------------- */
+  const onboardForm = $('#onboardForm');
+  const obEmail = $('#obEmail');
+  const obName = $('#obName');
+  const obErr = $('#obErr');
+
+  obEmail.addEventListener('input', () => { obErr.textContent = ''; });
+  onboardForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const email = obEmail.value.trim();
+    if (!validEmail(email)) {
+      obErr.textContent = 'Enter a valid email, e.g. you@example.com';
+      obEmail.focus();
+      return;
+    }
+    const number = makeNumber(email);
+    profile = {
+      email, name: obName.value.trim(), number,
+      handle: makeHandle(obName.value, email, number),
+      createdAt: Date.now(),
+    };
+    store.write(profile);
+    boot();
+    toast(`Your Snapgram Number is ${number}`);
+  });
+
+  /* ---------------- render home ---------------- */
+  const meBtn = $('#meBtn');
+  const chatList = $('#chatList');
+
+  const renderStories = () => {
+    const wrap = $('#stories');
+    wrap.innerHTML = '';
+    const me = document.createElement('button');
+    me.className = 'story story--me';
+    me.innerHTML = `<span class="story__ring"><span class="story__face" style="background:linear-gradient(140deg,#C9B8FF,#8B6BFF);color:#12082A">${(profile.name || 'You')[0].toUpperCase()}</span></span><span>You</span>`;
+    wrap.appendChild(me);
+    PEOPLE.slice(0, 5).forEach((p) => {
+      const el = document.createElement('button');
+      el.className = 'story';
+      el.innerHTML = `<span class="story__ring"><span class="story__face" style="background:${p.hue};color:${p.ink}">${p.initial}</span></span><span>${p.name.split(' ')[0]}</span>`;
+      el.addEventListener('click', () => toast(`${p.name.split(' ')[0]}'s story — 3 snaps`));
+      wrap.appendChild(el);
+    });
+  };
+
+  const renderChats = () => {
+    chatList.innerHTML = '';
+    PEOPLE.forEach((p) => {
+      const li = document.createElement('li');
+      li.className = 'chat-row';
+      li.innerHTML = `
+        <span class="chat-row__face" style="background:${p.hue};color:${p.ink}">${p.initial}</span>
+        <div class="chat-row__body"><b>${p.name}</b><small>${p.last}</small></div>
+        <div class="chat-row__meta"><time>${p.time}</time>${p.unread ? `<span class="chat-row__badge">${p.unread}</span>` : ''}</div>`;
+      li.addEventListener('click', () => openChat(p));
+      chatList.appendChild(li);
+    });
+  };
+
+  const renderMe = () => {
+    $('#meName').textContent = profile.name || 'Snapgram user';
+    $('#meHandle').textContent = profile.handle;
+    $('#meNumber').textContent = profile.number;
+    $('#meEmail').textContent = profile.email;
+    const initial = (profile.name || profile.email)[0].toUpperCase();
+    $('#meAvatar').textContent = initial;
+    meBtn.textContent = initial;
+  };
+
+  /* ---------------- conversation ---------------- */
+  const thread = $('#thread');
+  const composer = $('#composer');
+  const msgInput = $('#msgInput');
+
+  const bubble = (text, kind) => {
+    const el = document.createElement('div');
+    el.className = `bubble bubble--${kind}`;
+    el.textContent = text;
+    thread.appendChild(el);
+    thread.scrollTop = thread.scrollHeight;
+    return el;
+  };
+
+  const openChat = (person) => {
+    activePeer = person;
+    $('#peerName').textContent = person.name;
+    $('#peerAvatar').textContent = person.initial;
+    $('#peerAvatar').style.background = person.hue;
+    $('#peerAvatar').style.color = person.ink;
+    thread.innerHTML = '';
+    bubble('Today', 'time');
+    if (person.id === 'snapgram') {
+      bubble(`Welcome! Your Snapgram Number is ${profile.number}. Share it and friends can message you without a phone number.`, 'in');
+    } else {
+      bubble(`Hey! It's ${person.name.split(' ')[0]} — added you with your Snapgram Number.`, 'in');
+      bubble('That worked instantly. No SMS code', 'out');
+      bubble(person.replies[0], 'in');
+    }
+    show('chat');
+    setTimeout(() => msgInput.focus(), 150);
+  };
+
+  composer.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const text = msgInput.value.trim();
+    if (!text) return;
+    bubble(text, 'out');
+    msgInput.value = '';
+    if (!activePeer) return;
+
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = '<i></i><i></i><i></i>';
+    setTimeout(() => {
+      thread.appendChild(typing);
+      thread.scrollTop = thread.scrollHeight;
+      setTimeout(() => {
+        typing.remove();
+        const pool = activePeer.replies;
+        bubble(pool[Math.floor(Math.random() * pool.length)], 'in');
+      }, 1100);
+    }, 350);
+  });
+
+  $('#backBtn').addEventListener('click', () => { show('home'); });
+
+  /* ---------------- navigation ---------------- */
+  meBtn.addEventListener('click', () => { renderMe(); show('me'); });
+  $('#meBack').addEventListener('click', () => show('home'));
+  $('#searchBtn').addEventListener('click', () => toast('Search is coming to the demo soon'));
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+      const name = tab.dataset.tab;
+      if (name === 'me') { renderMe(); show('me'); }
+      else if (name === 'chats') show('home');
+      else toast(`${tab.textContent} — preview coming soon`);
+    });
+  });
+
+  $('#copyMine').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(profile.number);
+      toast('Snapgram Number copied');
+    } catch { toast(profile.number); }
+  });
+
+  $('#signOut').addEventListener('click', () => {
+    store.clear();
+    profile = null;
+    location.reload();
+  });
+
+  /* ---------------- boot ---------------- */
+  const boot = () => {
+    if (!profile) { show('onboard'); return; }
+    renderStories();
+    renderChats();
+    renderMe();
+    show('home');
+  };
+
+  if (location.hash === '#me' && profile) { renderMe(); show('me'); }
+  else boot();
+
+  /* register the service worker so the landing page can install us */
+
+})();
+
+</script>
+</body>
+</html>

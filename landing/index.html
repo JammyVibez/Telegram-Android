@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapgram — Chat at the speed of now</title>
+<meta name="description" content="Snapgram is messaging rebuilt for the moment. Sign up with your email, get your own Snapgram Number, and start chatting in seconds.">
+<meta name="theme-color" content="#07060F">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="Snapgram — Chat at the speed of now">
+<meta property="og:description" content="Instant, private and playful messaging. Email sign-up, in-app Snapgram Numbers, stories that vanish.">
+<meta property="og:image" content="assets/icon-512.png">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora__blob aurora__blob--violet"></span>
+  <span class="aurora__blob aurora__blob--pink"></span>
+  <span class="aurora__blob aurora__blob--mint"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner container">
+    <a class="brand" href="#top" aria-label="Snapgram home">
+      <span class="brand__mark"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#glyph"></use></svg></span>
+      <span class="brand__name">Snapgram</span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#number">Snapgram Number</a>
+      <a href="#demo">Try it</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost nav__login" href="#demo">Sign in</a>
+      <a class="btn btn--primary" href="#download">
+        <span>Get Snapgram</span>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+      </a>
+      <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ======================= HERO ======================= -->
+  <section class="hero container">
+    <div class="hero__copy">
+      <p class="pill reveal"><span class="pill__dot"></span> v1.0 is live — early access</p>
+      <h1 class="hero__title reveal">
+        Chat at the<br><span class="grad">speed of now.</span>
+      </h1>
+      <p class="hero__sub reveal">
+        Snapgram is messaging rebuilt for the moment. Sign up with your email,
+        get your own Snapgram&nbsp;Number, and start chatting in seconds — no SIM card, no clutter.
+      </p>
+      <div class="hero__cta reveal">
+        <a class="btn btn--primary btn--lg" href="downloads/snapgram.html" download="Snapgram.html">
+          <span>Download Snapgram</span>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+        </a>
+        <a class="btn btn--glass btn--lg" href="#demo">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>
+          <span>Try it in your browser</span>
+        </a>
+      </div>
+      <div class="hero__trust reveal">
+        <div class="avatars" aria-hidden="true">
+          <span class="av av--1">A</span><span class="av av--2">M</span><span class="av av--3">J</span><span class="av av--4">S</span>
+        </div>
+        <div class="hero__trust-text">
+          <div class="stars" aria-label="Rated 4.9 out of 5">
+            <svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg>
+            <svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg>
+            <svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg>
+            <svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg>
+            <svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg>
+            <b>4.9</b>
+          </div>
+          <span>Loved by <b data-count="128">0</b>k+ early testers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__stage reveal">
+      <div class="stage__glow" aria-hidden="true"></div>
+
+      <div class="float-card float-card--streak">
+        <span class="fc__emoji"><svg class="i" viewBox="0 0 24 24" style="color:#FFB84D"><use href="#i-fire"></use></svg></span>
+        <div><b>42 day streak</b><small>with Maya</small></div>
+      </div>
+      <div class="float-card float-card--number">
+        <span class="fc__badge">SG</span>
+        <div><b>4821 7390</b><small>Your Snapgram Number</small></div>
+      </div>
+      <div class="float-card float-card--enc">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"></use></svg>
+        <div><b>Encrypted</b><small>end to end</small></div>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="phone" id="phone">
+        <div class="phone__notch" aria-hidden="true"></div>
+        <div class="phone__screen">
+          <div class="statusbar"><span>9:41</span><span class="statusbar__icons">5G <svg class="sig" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".45"/></svg></span></div>
+          <div class="chathead">
+            <span class="chathead__back">‹</span>
+            <span class="chathead__avatar">M</span>
+            <div class="chathead__meta">
+              <b>Maya Chen</b>
+              <small><span class="online"></span> online</small>
+            </div>
+            <span class="chathead__icons"><svg class="i" viewBox="0 0 24 24"><use href="#i-phone"></use></svg><svg class="i" viewBox="0 0 24 24"><use href="#i-dots"></use></svg></span>
+          </div>
+          <div class="chat" id="chat">
+            <div class="chat__day">Today</div>
+            <div class="msg msg--in">okay the new Snapgram build is unreasonably fast ⚡</div>
+            <div class="msg msg--out">told you. no loading spinners, ever</div>
+            <div class="msg msg--in">and you can sign up with just an email now?</div>
+            <div class="msg msg--out">yep — it mints your Snapgram Number instantly</div>
+            <div class="msg msg--out msg--card">
+              <span class="mini-id">SG&nbsp;4821&nbsp;7390</span>
+              <small>Tap to copy</small>
+            </div>
+            <div class="msg msg--in msg--typing"><span></span><span></span><span></span></div>
+          </div>
+          <div class="composer">
+            <span class="composer__icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="composer__field">Message…</span>
+            <span class="composer__send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"></use></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= MARQUEE ======================= -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Instant delivery</span><i></i><span>Email sign-up</span><i></i><span>Snapgram Numbers</span><i></i>
+      <span>Stories that vanish</span><i></i><span>End-to-end encrypted</span><i></i><span>HD calls</span><i></i>
+      <span>Instant delivery</span><i></i><span>Email sign-up</span><i></i><span>Snapgram Numbers</span><i></i>
+      <span>Stories that vanish</span><i></i><span>End-to-end encrypted</span><i></i><span>HD calls</span><i></i>
+    </div>
+  </div>
+
+  <!-- ======================= STATS ======================= -->
+  <section class="stats container">
+    <div class="stat reveal"><b data-count="128" data-suffix="k+">0</b><span>early testers</span></div>
+    <div class="stat reveal"><b data-count="1.2" data-decimals="1" data-suffix="B">0</b><span>messages delivered</span></div>
+    <div class="stat reveal"><b data-count="99.99" data-decimals="2" data-suffix="%">0</b><span>uptime</span></div>
+    <div class="stat reveal"><b data-count="60" data-suffix="ms">0</b><span>median delivery</span></div>
+  </section>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section class="section container" id="features">
+    <header class="section__head">
+      <p class="eyebrow reveal">Everything you need</p>
+      <h2 class="reveal">Familiar where it matters.<br><span class="grad">Magic where it counts.</span></h2>
+      <p class="section__sub reveal">The speed and reliability of a serious messenger, wrapped in a design that feels like play.</p>
+    </header>
+
+    <div class="bento">
+      <article class="card card--wide reveal">
+        <div class="card__icon card__icon--violet"><svg class="i" viewBox="0 0 24 24"><use href="#i-bolt"></use></svg></div>
+        <h3>Instant by design</h3>
+        <p>Messages are delivered before your finger leaves the screen. No spinners, no “connecting…”, no waiting rooms.</p>
+        <div class="speed">
+          <span class="speed__bar"><i style="--w:94%"></i></span>
+          <span class="speed__label">60&nbsp;ms median</span>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon card__icon--pink"><svg class="i" viewBox="0 0 24 24"><use href="#i-story"></use></svg></div>
+        <h3>Stories that vanish</h3>
+        <p>Share the moment, not the archive. Stories disappear after 24&nbsp;hours — you choose who sees them.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon card__icon--mint"><svg class="i" viewBox="0 0 24 24"><use href="#i-hash"></use></svg></div>
+        <h3>Your Snapgram Number</h3>
+        <p>No phone number, no SIM. We mint a permanent in-app number the moment you verify your email.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon card__icon--amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-fire"></use></svg></div>
+        <h3>Streaks &amp; reactions</h3>
+        <p>Keep the fire alive with the people who matter. Expressive reactions land instantly, in sync.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card__icon card__icon--violet"><svg class="i" viewBox="0 0 24 24"><use href="#i-lock"></use></svg></div>
+        <h3>Private by default</h3>
+        <p>End-to-end encrypted chats and calls, disappearing messages, and a passcode that actually locks the app.</p>
+        <ul class="ticks">
+          <li>E2E encrypted calls</li>
+          <li>Self-destructing media</li>
+          <li>No ad tracking</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= NUMBER ======================= -->
+  <section class="section container" id="number">
+    <div class="number-panel reveal">
+      <div class="number-panel__copy">
+        <p class="eyebrow">Snapgram Number</p>
+        <h2>Your email in.<br><span class="grad">Your number out.</span></h2>
+        <p class="section__sub">
+          Phone numbers are a relic. Sign up with an email you already own and Snapgram
+          generates a unique, permanent number inside the app — your address for everything.
+        </p>
+        <ol class="steps">
+          <li>
+            <span class="steps__num">1</span>
+            <div><b>Verify your email</b><p>One tap, no SMS fees, works on any device.</p></div>
+          </li>
+          <li>
+            <span class="steps__num">2</span>
+            <div><b>We mint your number</b><p>A private <code>SG&nbsp;XXXX&nbsp;XXXX</code> ID plus a matching <code>@handle</code>.</p></div>
+          </li>
+          <li>
+            <span class="steps__num">3</span>
+            <div><b>Share it anywhere</b><p>Print it, post it, or let friends find you by email instead.</p></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="number-card">
+        <div class="number-card__shine" aria-hidden="true"></div>
+        <div class="number-card__top">
+          <span class="number-card__badge">SG</span>
+          <span class="number-card__status"><span class="online"></span> verified</span>
+        </div>
+        <p class="number-card__label">Your Snapgram Number</p>
+        <p class="number-card__value">4821&nbsp;7390</p>
+        <div class="number-card__handle">@nova.4821</div>
+        <div class="number-card__foot">
+          <span>Issued to alex@snapgram.app</span>
+          <button class="copy" data-copy="4821 7390" aria-label="Copy Snapgram Number">
+            <svg class="i" viewBox="0 0 24 24"><use href="#i-copy"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= DEMO ======================= -->
+  <section class="section container" id="demo">
+    <header class="section__head">
+      <p class="eyebrow reveal">Live demo</p>
+      <h2 class="reveal">Claim your number<br><span class="grad">right now.</span></h2>
+      <p class="section__sub reveal">This is the real onboarding flow. Enter an email and watch Snapgram mint your number — no account, no phone.</p>
+    </header>
+
+    <div class="demo">
+      <div class="demo__app reveal">
+        <div class="demo__bar">
+          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+          <span class="demo__url">app.snapgram.me/signup</span>
+        </div>
+        <div class="demo__body">
+          <!-- step 1 -->
+          <form class="signup" id="signupForm" novalidate>
+            <div class="signup__brand">
+              <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 256 256"><use href="#glyph"></use></svg></span>
+            </div>
+            <h3 class="signup__title">Create your Snapgram</h3>
+            <p class="signup__sub">Email only. We'll generate your Snapgram Number next.</p>
+            <label class="field" for="email">
+              <span class="field__label">Email address</span>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+                     placeholder="you@example.com" required aria-describedby="emailErr">
+              <span class="field__err" id="emailErr" role="alert"></span>
+            </label>
+            <label class="field" for="displayName">
+              <span class="field__label">Display name</span>
+              <input id="displayName" name="displayName" type="text" maxlength="24"
+                     placeholder="Alex Rivera" autocomplete="nickname">
+            </label>
+            <button class="btn btn--primary btn--block btn--lg" type="submit" id="generateBtn">
+              <span>Generate my number</span>
+              <svg class="i" viewBox="0 0 24 24"><use href="#i-bolt"></use></svg>
+            </button>
+            <p class="signup__legal">By continuing you agree to the <a href="#faq">Terms</a> and <a href="#faq">Privacy Policy</a>.</p>
+          </form>
+
+          <!-- step 2 -->
+          <div class="issued" id="issued" hidden aria-live="polite">
+            <div class="issued__check">
+              <svg viewBox="0 0 24 24" class="i"><use href="#i-check"></use></svg>
+            </div>
+            <p class="issued__kicker">You're in</p>
+            <h3 class="issued__title">Your Snapgram Number</h3>
+            <div class="issued__num" id="issuedNum">•••• ••••</div>
+            <button class="issued__handle" id="issuedHandle" type="button">@you</button>
+            <p class="issued__meta" id="issuedMeta">Issued to you@example.com</p>
+            <div class="issued__actions">
+              <button class="btn btn--glass" id="copyNum" type="button">
+                <svg class="i" viewBox="0 0 24 24"><use href="#i-copy"></use></svg><span>Copy number</span>
+              </button>
+              <a class="btn btn--primary" href="app.html">
+                <span>Open Snapgram</span>
+                <svg class="i" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg>
+              </a>
+            </div>
+            <button class="issued__reset" id="resetDemo" type="button">Use a different email</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="demo__side">
+        <div class="mini-feature reveal">
+          <svg class="i" viewBox="0 0 24 24"><use href="#i-mail"></use></svg>
+          <div><b>No phone number</b><p>Email is the only thing we ask for.</p></div>
+        </div>
+        <div class="mini-feature reveal">
+          <svg class="i" viewBox="0 0 24 24"><use href="#i-fingerprint"></use></svg>
+          <div><b>Yours forever</b><p>Your number is bound to your email, recoverable any time.</p></div>
+        </div>
+        <div class="mini-feature reveal">
+          <svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>
+          <div><b>Nothing to leak</b><p>No number to recycle, no SMS to intercept.</p></div>
+        </div>
+        <div class="quote-card reveal">
+          <p>“Signed up on a plane, no SIM, in under 20 seconds. This is how it should work.”</p>
+          <div class="quote-card__by"><span class="av av--2">M</span><div><b>Maya Chen</b><small>Product designer</small></div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================= SCREENS ======================= -->
+  <section class="section container" id="screens">
+    <header class="section__head">
+      <p class="eyebrow reveal">A closer look</p>
+      <h2 class="reveal">Smooth everywhere <span class="grad">you are.</span></h2>
+      <p class="section__sub reveal">Fluid 120&nbsp;Hz scrolling, gestures that follow your thumb, and a dark theme that never flashes white.</p>
+    </header>
+    <div class="screens">
+      <div class="shot reveal">
+        <div class="shot__screen shot--chats">
+          <div class="shot__title">Chats</div>
+          <div class="row"><span class="av av--1">A</span><div><b>Ava</b><small>sent a photo</small></div><i class="badge">2</i></div>
+          <div class="row"><span class="av av--2">M</span><div><b>Maya</b><small>🔥 streak 42</small></div><small>9:41</small></div>
+          <div class="row"><span class="av av--3">J</span><div><b>Jonah</b><small>voice note · 0:12</small></div><small>9:38</small></div>
+          <div class="row"><span class="av av--4">S</span><div><b>Snapgram</b><small>Your number is ready</small></div><i class="badge">1</i></div>
+          <div class="row"><span class="av av--2">K</span><div><b>Kai</b><small>voice note · 0:34</small></div><small>9:12</small></div>
+          <div class="row"><span class="av av--1">N</span><div><b>Noah</b><small>see you at 8</small></div><small>8:47</small></div>
+          <div class="row"><span class="av av--3">L</span><div><b>Lena</b><small>liked your story</small></div><small>8:30</small></div>
+        </div>
+        <p>Chats</p>
+      </div>
+      <div class="shot reveal">
+        <div class="shot__screen shot--story">
+          <div class="story__top"><span class="story__ring"><i>M</i></span><b>Maya</b><small>now</small></div>
+          <div class="story__art"></div>
+          <div class="story__reply">Reply…</div>
+        </div>
+        <p>Stories</p>
+      </div>
+      <div class="shot reveal">
+        <div class="shot__screen shot--call">
+          <div class="call__avatar">M</div>
+          <b>Maya Chen</b>
+          <small class="call__time">00:42</small>
+          <div class="call__controls"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-mic"></use></svg></span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-cam"></use></svg></span><span class="hang"><svg class="i" viewBox="0 0 24 24"><use href="#i-hang"></use></svg></span></div>
+        </div>
+        <p>Calls</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TESTIMONIALS ======================= -->
+  <section class="section container" id="loved">
+    <header class="section__head">
+      <p class="eyebrow reveal">Early access</p>
+      <h2 class="reveal">People are switching.</h2>
+    </header>
+    <div class="quotes">
+      <figure class="quote reveal">
+        <div class="stars"><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg></div>
+        <blockquote>It's the first messenger where I never once saw a loading state. The number thing sounds like a gimmick until you use it.</blockquote>
+        <figcaption><span class="av av--1">A</span><div><b>Ava Lindqvist</b><small>Photographer</small></div></figcaption>
+      </figure>
+      <figure class="quote reveal">
+        <div class="stars"><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg></div>
+        <blockquote>Our whole group moved over in a weekend. Streaks, stories, calls — everything's there, but it feels lighter.</blockquote>
+        <figcaption><span class="av av--3">J</span><div><b>Jonah Park</b><small>Student</small></div></figcaption>
+      </figure>
+      <figure class="quote reveal">
+        <div class="stars"><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg><svg viewBox="0 0 24 24" class="star"><use href="#i-star"></use></svg></div>
+        <blockquote>I signed up with email on a tablet and was chatting in under a minute. No SIM, no code, no friction.</blockquote>
+        <figcaption><span class="av av--4">S</span><div><b>Sara Okafor</b><small>Engineer</small></div></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="section container section--narrow" id="faq">
+    <header class="section__head">
+      <p class="eyebrow reveal">Questions</p>
+      <h2 class="reveal">Good to know.</h2>
+    </header>
+    <div class="faq">
+      <details class="faq__item reveal" open>
+        <summary>Do I really not need a phone number?<span class="faq__icon"></span></summary>
+        <p>Correct. Snapgram signs you up with an email address. We verify it, then generate your Snapgram Number — a permanent in-app ID in the format <code>SG 1234 5678</code> — plus a matching <code>@handle</code>.</p>
+      </details>
+      <details class="faq__item reveal">
+        <summary>What happens if I lose access to my email?<span class="faq__icon"></span></summary>
+        <p>Your Snapgram Number is bound to your email. Recover the email and you can restore your account and number on any device. No SMS, no operator, no waiting.</p>
+      </details>
+      <details class="faq__item reveal">
+        <summary>Is Snapgram free?<span class="faq__icon"></span></summary>
+        <p>Yes. Messaging, stories, calls and your Snapgram Number are free forever. Optional cosmetic extras help keep the lights on — they never unlock basic features.</p>
+      </details>
+      <details class="faq__item reveal">
+        <summary>Which platforms are supported?<span class="faq__icon"></span></summary>
+        <p>Android and the web app are available today. iOS is in testing and ships next. Your account and number follow you across all of them.</p>
+      </details>
+      <details class="faq__item reveal">
+        <summary>How private is it, really?<span class="faq__icon"></span></summary>
+        <p>Chats and calls are end-to-end encrypted. There are no ad SDKs and no tracking profiles. Disappearing messages and media are deleted from your device after they expire.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= DOWNLOAD ======================= -->
+  <section class="section container" id="download">
+    <div class="download reveal">
+      <div class="download__glow" aria-hidden="true"></div>
+      <div class="download__copy">
+        <p class="eyebrow">Get the app</p>
+        <h2>Download Snapgram</h2>
+        <p>Free on Android and the web. Install in one tap, sign up with your email, and your Snapgram Number is waiting.</p>
+        <div class="download__buttons">
+          <a class="store" id="downloadBtn" href="downloads/snapgram.html" download="Snapgram.html">
+            <svg class="i" viewBox="0 0 24 24"><use href="#i-download"></use></svg>
+            <span><small>Download app</small><b>One file · works offline</b></span>
+          </a>
+          <button class="store" id="installBtn" type="button">
+            <svg class="i" viewBox="0 0 24 24"><use href="#i-android"></use></svg>
+            <span><small>Install</small><b>Add to home screen</b></span>
+          </button>
+          <a class="store" href="app.html">
+            <svg class="i" viewBox="0 0 24 24"><use href="#i-bolt"></use></svg>
+            <span><small>No install</small><b>Open in browser</b></span>
+          </a>
+        </div>
+        <p class="download__note">
+          <svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>
+          Free forever · No ads · No phone number required
+        </p>
+        <p class="download__fine">The download is a single HTML file — double-click it on any device and Snapgram runs, no store, no account. The signed Android APK ships from this repo once the Gradle build runs.</p>
+      </div>
+      <div class="download__qr">
+        <div class="qr-frame"><img src="assets/qr.svg" alt="QR code to open Snapgram" width="168" height="168"></div>
+        <p>Scan to open<br><b>Snapgram</b></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a class="brand" href="#top">
+        <span class="brand__mark"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#glyph"></use></svg></span>
+        <span class="brand__name">Snapgram</span>
+      </a>
+      <p>Messaging rebuilt for the moment.</p>
+      <div class="socials">
+        <a href="#top" aria-label="Snapgram on X"><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></a>
+        <a href="#top" aria-label="Snapgram on Instagram"><svg class="i" viewBox="0 0 24 24"><use href="#i-instagram"></use></svg></a>
+        <a href="#top" aria-label="Snapgram on GitHub"><svg class="i" viewBox="0 0 24 24"><use href="#i-github"></use></svg></a>
+      </div>
+    </div>
+    <nav class="footer__cols" aria-label="Footer">
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#number">Snapgram Number</a><a href="#screens">Screens</a><a href="#download">Download</a></div>
+      <div><h4>Company</h4><a href="#loved">Reviews</a><a href="#faq">Help center</a><a href="#top">Careers</a><a href="#top">Press</a></div>
+      <div><h4>Legal</h4><a href="#faq">Privacy</a><a href="#faq">Terms</a><a href="#faq">Security</a><a href="#faq">Cookies</a></div>
+    </nav>
+  </div>
+  <div class="container footer__base">
+    <span>© <span id="year">2026</span> Snapgram. Built for the moment.</span>
+    <span class="footer__lang">English (US)</span>
+  </div>
+</footer>
+
+<!-- Modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__x" data-close aria-label="Close">✕</button>
+    <h3 id="modalTitle">Android APK</h3>
+    <p id="modalBody"></p>
+    <pre class="modal__code" id="modalCode"></pre>
+    <button class="btn btn--primary" data-close>Got it</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="glyph" viewBox="0 0 256 256">
+      <path fill="currentColor" fill-rule="evenodd"
+        d="M94 48h68a42 42 0 0 1 42 42v36a42 42 0 0 1-42 42h-42l-46 32 8-32h-6a42 42 0 0 1-42-42V90a42 42 0 0 1 42-42zm56 22-40 54h23l-11 32 40-54h-23z"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.2 6.8.9-5 4.7 1.3 6.7-6-3.3-6 3.3L7.3 14.3l-5-4.7 6.8-.9z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 4 14h6l-1.5 8L20 9h-6.8z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></symbol>
+    <symbol id="i-story" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8s6.2 5.6 6.2 10.4a6.2 6.2 0 0 1-12.4 0c0-2.2 1-3.9 2.1-5.3.3 1.3 1 2.2 1.9 2.8C9.4 7.4 11 4.4 12 1.8Z"/><path d="M12 22.2a4.2 4.2 0 0 0 4.2-4.2c0-2.5-2.6-4-2.6-6.3-1.5 1.5-1.6 2.8-1.6 3.8-.6-.6-1-1.5-1.2-2.3-.6 1.3-2.9 2.7-2.9 4.8a4.2 4.2 0 0 0 4.1 4.2Z" opacity=".5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a3 3 0 0 0-3 3v6.5A2.5 2.5 0 0 0 5.5 15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4a8 8 0 0 0-8 8v2M20 14v-2a8 8 0 0 0-3-6.2M7 12a5 5 0 0 1 10 0v3M9.5 19a5.5 5.5 0 0 0 1-4v-3a1.5 1.5 0 0 1 3 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h12a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1Zm-2.5.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-3 0v-4a1.5 1.5 0 0 1 1.5-1.5Zm17 0A1.5 1.5 0 0 1 22 11v4a1.5 1.5 0 0 1-3 0v-4a1.5 1.5 0 0 1 1.5-1.5ZM8 21.5V22a1.5 1.5 0 0 1-3 0v-.5H8Zm11 0v.5a1.5 1.5 0 0 1-3 0v-.5h3ZM8.2 3.1l1 1.7A6.4 6.4 0 0 1 12 4.2c1 0 2 .2 2.8.6l1-1.7a.6.6 0 0 1 1 .6l-1 1.7A6 6 0 0 1 18 8H6a6 6 0 0 1 2.2-2.6l-1-1.7a.6.6 0 1 1 1-.6ZM9.2 6.2a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4Zm5.6 0a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4Z"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.9-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.8ZM14.2 5.5c.6-.8 1-1.8.9-2.9-.9.1-2 .6-2.7 1.4-.6.7-1 1.8-.9 2.8 1 .1 2-.5 2.7-1.3Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="i-hang" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.6 0-6.9 1-9 2.7v2.6c0 .7.6 1.2 1.3 1l3-.9c.5-.1.8-.6.8-1.1v-1.5c1.2-.4 2.5-.6 3.9-.6s2.7.2 3.9.6v1.5c0 .5.3 1 .8 1.1l3 .9c.7.2 1.3-.3 1.3-1v-2.6C18.9 10 15.6 9 12 9Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.1L4.7 21H1.5l7.5-8.6L1.2 3h6.6l4.5 5.6L17.5 3Zm-1.1 16h1.8L7.6 4.9H5.7L16.4 19Z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.3-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.8-4.6 5 .3.3.7 1 .7 2v3c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+
+<script src="app.js"></script>
+</body>
+</html>
