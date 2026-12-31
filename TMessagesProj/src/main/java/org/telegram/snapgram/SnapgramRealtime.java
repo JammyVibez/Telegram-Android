@@ -1,6 +1,7 @@
 package org.telegram.snapgram;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
@@ -159,7 +160,7 @@ public final class SnapgramRealtime {
         }
     }
 
-    private void join() throws IOException {
+    private void join() throws IOException, JSONException {
         JSONObject payload = new JSONObject();
         JSONObject config = new JSONObject();
         JSONArray changes = new JSONArray();
