@@ -260,6 +260,25 @@
   modal?.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
+  /* ---------------- published APK ---------------- */
+  const apkBtn = $('#apkBtn');
+  if (apkBtn) {
+    fetch(apkBtn.getAttribute('href'), { method: 'HEAD' })
+      .then((res) => {
+        if (!res.ok) return;
+        const bytes = Number(res.headers.get('content-length') || 0);
+        const meta = $('#apkMeta', apkBtn);
+        if (meta && bytes > 0) {
+          const size = bytes >= 1048576
+            ? `${Math.round(bytes / 1048576)} MB`
+            : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+          meta.textContent = `Android \u00b7 ${size}`;
+        }
+        apkBtn.hidden = false;
+      })
+      .catch(() => {});
+  }
+
   /* ---------------- PWA install ---------------- */
   let installEvent = null;
   window.addEventListener('beforeinstallprompt', (e) => {
