@@ -30,6 +30,8 @@ MESSAGES_GET_PINNED_DIALOGS = 0xD6B94DF2
 MESSAGES_SEND_MESSAGE = 0xFEF48F62
 MESSAGES_GET_HISTORY = 0x4423E6C5
 MESSAGES_READ_HISTORY = 0x0E306D3A
+SNAPGRAM_SEND_SNAP = 0x5A17C0DE
+SNAPGRAM_NEARBY = 0x5A17C0DF
 
 INPUT_PEER_SELF = 0x7DA07EC9
 INPUT_PEER_EMPTY = 0x7F3B18EA
@@ -287,6 +289,28 @@ class Rpc:
         self.store.live.push_to(peer, body)
         return body
 
+    def _send_snap(self, query, layer):
+        """A Snap is our own method: Telegram's schema has nowhere to put a TTL."""
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        reader.uint32()  # flags
+        peer = self._peer(reader)
+        ttl = reader.int32()
+        text = reader.tl_bytes().decode('utf-8')
+        if ttl <= 0:
+            raise AccountsError(400, 'SNAP_TTL_INVALID')
+        if self.store.accounts is not None and self.store.accounts.by_number(peer) is None:
+            raise AccountsError(400, 'PEER_ID_INVALID')
+        message = self.store.conversations.send(me['id'], peer, text, ttl=ttl)
+        update = tltypes.encode('updateNewMessage', {
+            'message': message.to_tl(me['id']), 'pts': message.id, 'pts_count': 1}, layer)
+        body = tltypes.encode('updates', {
+            'updates': [update], 'users': [me], 'chats': [],
+            'date': message.date, 'seq': 0}, layer)
+        self.store.live.push_to(peer, body)
+        return body
+
     def _history(self, query, layer):
         me = self._require_account()
         reader = Reader(query)
@@ -351,6 +375,8 @@ class Rpc:
             return self._history(query, layer)
         if ctor == MESSAGES_READ_HISTORY:
             return self._read_history(query, layer)
+        if ctor == SNAPGRAM_SEND_SNAP:
+            return self._send_snap(query, layer)
         if ctor == USERS_GET_USERS:
             return self.store.users(query, layer, self.account)
         if ctor == UPDATES_GET_DIFFERENCE:

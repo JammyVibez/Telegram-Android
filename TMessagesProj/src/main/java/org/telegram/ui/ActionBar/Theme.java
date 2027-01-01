@@ -3681,6 +3681,10 @@ public class Theme {
         themeAccentExclusionKeys.add(key_stories_circle_closeFriends2);
 
 
+        // Snapgram is monochrome: the shipped palette is authoritative, so no
+        // accent swatch may repaint it.
+        themeAccentExclusionKeys.clear();
+
         themes = new ArrayList<>();
         otherThemes = new ArrayList<>();
         themesDict = new HashMap<>();
