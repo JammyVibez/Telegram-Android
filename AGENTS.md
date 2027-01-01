@@ -81,6 +81,9 @@ Protocol rules learned the hard way, keep them in mind:
 - Request layouts that matter: `sendMessage` = flags, peer, message, random_id;
   `getHistory` = peer then six ints and a long hash; `readHistory` = peer,
   max_id. `auth.sendCode` has no flags field.
+- Replies must echo the *inner* message id when a request arrives in a
+  `msg_container`; answering with 0 makes every client drop the reply as
+  "response without parent request". This went unnoticed until a batched call.
 - Auth keys must survive TCP reconnects: cache them by key id, or a reconnecting
   client's first encrypted packet looks like garbage.
 - Signed fields (RSA signature, DH answer, client DH) cover only the serialised

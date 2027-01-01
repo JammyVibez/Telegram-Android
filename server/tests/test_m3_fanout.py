@@ -67,11 +67,14 @@ async def main():
         LOG.info('update pushed to %d live session(s), %d bytes on the wire',
                  len(pushed), pushed[0].pushed_bytes)
 
-        # contacts.getLocated now reads coordinates correctly (the reply carries a
-        # well-formed updatePeerLocated), but Telethon reports the reply as
-        # "response without parent request" and never resolves the call, so the
-        # round trip is not asserted yet. Nearby matching stays covered by
-        # test_nearby.py.
+        await ava(functions.contacts.GetLocatedRequest(
+            geo_point=types.InputGeoPoint(lat=51.5074, long=-0.1278)))
+        near = await ben(functions.contacts.GetLocatedRequest(
+            geo_point=types.InputGeoPoint(lat=51.5079, long=-0.1278)))
+        peers = [p for u in near.updates for p in getattr(u, 'peers', [])]
+        LOG.info('ben sees %s', [(p.peer.user_id, p.distance) for p in peers])
+        assert [p.peer.user_id for p in peers] == [ava_number], peers
+        assert 50 < peers[0].distance < 60, peers[0].distance
         LOG.info('FANOUT PASSED')
     finally:
         await ava.disconnect()

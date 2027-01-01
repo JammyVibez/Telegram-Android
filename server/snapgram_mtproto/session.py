@@ -94,10 +94,10 @@ class Session:
         count = reader.int32()
         replies = []
         for _ in range(count):
-            reader.int64()  # inner msg_id
+            inner_msg_id = reader.int64()
             reader.int32()  # inner seq_no
             size = reader.int32()
-            reply = self._dispatch(reader.take(size), 0)
+            reply = self._dispatch(reader.take(size), inner_msg_id)
             if reply:
                 replies.append(reply)
         return replies
