@@ -58,6 +58,21 @@ class Connection:
         self.session = None
         self.rpc = Rpc(store)
         self.auth_keys = auth_keys
+        self.store = store
+        self.codec = None
+        self.writer = None
+        self.push_lock = asyncio.Lock()
+        self.pushed_bytes = 0
+
+    async def push(self, body):
+        """Sends an update nobody asked for, framed like any other reply."""
+        if self.session is None or self.writer is None:
+            return
+        async with self.push_lock:
+            framed = self.codec.write(self.session.encrypt(body))
+            self.writer.write(framed)
+            await self.writer.drain()
+            self.pushed_bytes += len(framed)
 
     def feed(self, payload):
         if self.session is None:
@@ -78,6 +93,8 @@ class Connection:
 
     def _rpc(self, body, msg_id):
         reply, self.rpc.layer = self.rpc.respond(body, msg_id)
+        if self.rpc.account is not None:
+            self.store.live.register(self.rpc.account['id'], self)
         return reply
 
 
@@ -86,6 +103,8 @@ async def serve_client(reader, writer, rsa_key, store, auth_keys):
     connection = Connection(rsa_key, store, auth_keys)
     try:
         codec = await transport.negotiate(reader)
+        connection.codec = codec
+        connection.writer = writer
         log.info('client connected from %s using %s', peer, type(codec).__name__)
         while True:
             payload = await codec.read(reader)
@@ -102,6 +121,7 @@ async def serve_client(reader, writer, rsa_key, store, auth_keys):
     except Exception:
         log.exception('connection error')
     finally:
+        store.live.unregister(connection)
         writer.close()
         log.info('client %s disconnected', peer)
 

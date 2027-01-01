@@ -68,6 +68,9 @@ class Reader:
     def int64(self):
         return struct.unpack('<q', self.take(8))[0]
 
+    def double(self):
+        return struct.unpack('<d', self.take(8))[0]
+
     def tl_bytes(self):
         size = self.take(1)[0]
         header = 1

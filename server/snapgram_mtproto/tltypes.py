@@ -168,6 +168,11 @@ define('messages.affectedMessages', 0x84D19185, ('pts', 'int'), ('pts_count', 'i
 define('help.nearestDc', 0x8E1A1775, ('country', 'string'), ('this_dc', 'int'),
        ('nearest_dc', 'int'))
 
+define('peerLocated', 0xCA461B5D, ('peer', 'peerUser'), ('expires', 'int'),
+       ('distance', 'int'))
+
+define('updatePeerLocated', 0xB4AFCFB0, ('peers', ('vector', 'peerLocated')))
+
 define('updateNewMessage', 0x1F2B0AFD, ('message', 'message'), ('pts', 'int'),
        ('pts_count', 'int'))
 

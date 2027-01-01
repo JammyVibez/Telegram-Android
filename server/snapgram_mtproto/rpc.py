@@ -5,11 +5,13 @@ the protocol work can be tested end to end; swapping it for real storage must no
 touch the encoding.
 """
 
+import asyncio
 import time
 
 from . import tltypes
 from .accounts import AccountsError
 from .messaging import Conversations
+from .nearby import LocationIndex
 from .tl import Reader
 
 INVOKE_WITH_LAYER = 0xDA9B0D0D
@@ -21,6 +23,8 @@ UPDATES_GET_STATE = 0xEDD4882A
 MESSAGES_GET_DIALOGS = 0xA0F4CB4F
 HELP_GET_NEAREST_DC = 0x1FB33026
 CONTACTS_GET_CONTACTS = 0x5DD69E12
+CONTACTS_GET_LOCATED = 0xD348BC44
+INPUT_GEO_POINT = 0x48222FAF
 MESSAGES_GET_PINNED_DIALOGS = 0xD6B94DF2
 MESSAGES_SEND_MESSAGE = 0xFEF48F62
 MESSAGES_GET_HISTORY = 0x4423E6C5
@@ -60,12 +64,40 @@ def _skip(reader):
     raise AccountsError(400, 'REPLY_NOT_SUPPORTED')
 
 
+class LiveSessions:
+    """Which sockets are logged in as which account, so updates can be pushed."""
+
+    def __init__(self):
+        self._by_account = {}
+        self.pushed = []
+
+    def register(self, number, connection):
+        self._by_account.setdefault(number, set()).add(connection)
+
+    def sessions_of(self, number):
+        return list(self._by_account.get(number, ()))
+
+    def unregister(self, connection):
+        for connections in self._by_account.values():
+            connections.discard(connection)
+
+    def push_to(self, number, body, exclude=None):
+        """Fire and forget: the sender's RPC must not wait on other people."""
+        self.pushed.append(number)
+        for connection in list(self._by_account.get(number, ())):
+            if connection is exclude or connection.session is None:
+                continue
+            asyncio.get_running_loop().create_task(connection.push(body))
+
+
 class Store:
     """Seeded stand-in for the Snapgram database."""
 
     def __init__(self, host='127.0.0.1', port=8443, dc_id=2, accounts=None):
         self.accounts = accounts
         self.conversations = Conversations()
+        self.live = LiveSessions()
+        self.locations = LocationIndex()
         self.host = host
         self.port = port
         self.dc_id = dc_id
@@ -184,6 +216,37 @@ class Rpc:
             'contacts': contacts, 'saved_count': len(contacts),
             'users': users}, layer)
 
+    def _located(self, query, layer, exclude=None):
+        """Sharing your position is what makes you findable: Telegram's own rule."""
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        flags = reader.uint32()
+        if reader.uint32() != INPUT_GEO_POINT:
+            raise AccountsError(400, 'GEO_POINT_INVALID')
+        lat = reader.double()
+        lon = reader.double()
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            # TODO: Telethon's getLocated bytes do not line up with this reader yet.
+            raise AccountsError(400, 'GEO_POINT_INVALID')
+        if flags & 1:
+            reader.int32()  # self_expires, we expire positions on our own clock
+        self.store.locations.update(me['id'], lat, lon)
+
+        peers, users = [], []
+        for number, distance in self.store.locations.nearby(
+                lat, lon, radius_m=500, exclude=[me['id']]):
+            peers.append({'peer': {'user_id': number},
+                          'expires': int(time.time()) + 300,
+                          'distance': int(round(distance))})
+            account = self.store.accounts.by_number(number) if self.store.accounts else None
+            if account is not None:
+                users.append(account.to_tl())
+        update = tltypes.encode('updatePeerLocated', {'peers': peers}, layer)
+        return tltypes.encode('updates', {
+            'updates': [update], 'users': users, 'chats': [],
+            'date': int(time.time()), 'seq': 0}, layer)
+
     def _peer(self, reader):
         me = self._require_account()
         ctor = reader.uint32()
@@ -214,9 +277,11 @@ class Rpc:
         peer_account = self.store.accounts.by_number(peer) if self.store.accounts else None
         if peer_account is not None:
             users.append(peer_account.to_tl())
-        return tltypes.encode('updates', {
+        body = tltypes.encode('updates', {
             'updates': [update], 'users': users, 'chats': [],
             'date': message.date, 'seq': 0}, layer)
+        self.store.live.push_to(peer, body)
+        return body
 
     def _history(self, query, layer):
         me = self._require_account()
@@ -270,6 +335,8 @@ class Rpc:
                 'nearest_dc': self.store.dc_id}, layer)
         if ctor == CONTACTS_GET_CONTACTS:
             return self._contacts(layer)
+        if ctor == CONTACTS_GET_LOCATED:
+            return self._located(query, layer, exclude=self)
         if ctor == MESSAGES_GET_PINNED_DIALOGS:
             return tltypes.encode('messages.peerDialogs', {
                 'dialogs': [], 'messages': [], 'chats': [], 'users': [],
