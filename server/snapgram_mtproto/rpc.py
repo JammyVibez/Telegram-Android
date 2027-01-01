@@ -8,6 +8,7 @@ touch the encoding.
 import time
 
 from . import tltypes
+from .accounts import AccountsError
 from .tl import Reader
 
 INVOKE_WITH_LAYER = 0xDA9B0D0D
@@ -17,6 +18,9 @@ MSGS_ACK = 0x62D6B459
 GET_CONFIG = 0xC4F9186B
 UPDATES_GET_STATE = 0xEDD4882A
 MESSAGES_GET_DIALOGS = 0xA0F4CB4F
+AUTH_SEND_CODE = 0xA677244F
+AUTH_SIGN_IN = 0x8D52A951
+AUTH_LOG_OUT = 0x3E72BA19
 USERS_GET_USERS = 0x0D91A548
 UPDATES_GET_DIFFERENCE = 0x19C2F763
 
@@ -42,7 +46,8 @@ CONFIG_VALUES = dict(
 class Store:
     """Seeded stand-in for the Snapgram database."""
 
-    def __init__(self, host='127.0.0.1', port=8443, dc_id=2):
+    def __init__(self, host='127.0.0.1', port=8443, dc_id=2, accounts=None):
+        self.accounts = accounts
         self.host = host
         self.port = port
         self.dc_id = dc_id
@@ -68,14 +73,18 @@ class Store:
             'pts': len(self.messages), 'qts': 0, 'date': int(time.time()),
             'seq': 0, 'unread_count': 0}, layer)
 
-    def users(self, query, layer):
+    def users(self, query, layer, account=None):
         wanted = _input_user_ids(query)
         known = {u['id']: u for u in (self.self_user, self.peer)}
+        if account is not None:
+            known[account['id']] = account
         found = []
-        if not wanted or 0 in wanted:
-            found.append(self.self_user)
+        if not wanted:
+            found.append(account or self.self_user)
         for user_id in wanted:
-            if user_id in known and known[user_id] not in found:
+            if user_id == 0:
+                found.append(account or self.self_user)
+            elif user_id in known and known[user_id] not in found:
                 found.append(known[user_id])
         return tltypes.vector('user', found, layer)
 
@@ -97,16 +106,33 @@ class Rpc:
     def __init__(self, store, layer=233):
         self.store = store
         self.layer = layer
+        self.account = None
 
     def respond(self, body, req_msg_id):
         """body: a TL request (possibly wrapped); returns the rpc_result bytes."""
         query, layer = _unwrap(body, self.layer)
-        result = self._dispatch(query, layer)
+        try:
+            result = self._dispatch(query, layer)
+        except AccountsError as error:
+            result = _rpc_error(error.code, error.message, layer)
         return tltypes.encode('rpc_result', {'req_msg_id': req_msg_id,
                                              'result': result}, layer), layer
 
     def _dispatch(self, query, layer):
         ctor = int.from_bytes(query[:4], 'little')
+        if ctor == AUTH_SEND_CODE:
+            identifier = _read_send_code(query)
+            phone_code_hash = self.store.accounts.send_code(identifier)
+            return tltypes.encode('auth.sentCode', {
+                'type': {'length': 5}, 'phone_code_hash': phone_code_hash}, layer)
+        if ctor == AUTH_SIGN_IN:
+            identifier, phone_code_hash, code = _read_sign_in(query)
+            account = self.store.accounts.sign_in(identifier, phone_code_hash, code)
+            self.account = account.to_tl()
+            return tltypes.encode('auth.authorization', {'user': self.account}, layer)
+        if ctor == AUTH_LOG_OUT:
+            self.account = None
+            return tltypes.encode('auth.loggedOut', {}, layer)
         if ctor == GET_CONFIG:
             return self.store.config(layer)
         if ctor == UPDATES_GET_STATE:
@@ -114,11 +140,29 @@ class Rpc:
         if ctor == MESSAGES_GET_DIALOGS:
             return self.store.dialogs(layer)
         if ctor == USERS_GET_USERS:
-            return self.store.users(query, layer)
+            return self.store.users(query, layer, self.account)
         if ctor == UPDATES_GET_DIFFERENCE:
             return tltypes.encode('updates.differenceEmpty', {
                 'date': int(time.time()), 'seq': 0}, layer)
         return _rpc_error(500, 'SNAPGRAM_UNIMPLEMENTED_%08X' % ctor, layer)
+
+
+def _read_send_code(query):
+    # auth.sendCode#a677244f phone_number:string api_id:int api_hash:string settings
+    # -- no flags field, and the settings object is irrelevant to us.
+    reader = Reader(query)
+    reader.uint32()
+    return reader.tl_bytes().decode('utf-8')
+
+
+def _read_sign_in(query):
+    reader = Reader(query)
+    reader.uint32()
+    reader.uint32()  # flags
+    identifier = reader.tl_bytes().decode('utf-8')
+    phone_code_hash = reader.tl_bytes().decode('utf-8')
+    code = reader.tl_bytes().decode('utf-8')
+    return identifier, phone_code_hash, code
 
 
 def _input_user_ids(query):

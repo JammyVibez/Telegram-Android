@@ -69,6 +69,9 @@ Protocol rules learned the hard way, keep them in mind:
   `initConnection`, which is wrapped around the real request.
 - Recent layers carry two flag words (`flags`, `flags2`) at the start of `user`
   and `message`.
+- `auth.sendCode#a677244f` has **no** `flags` field (phone, api_id, api_hash,
+  settings) in both layers 233 and 237; `auth.signIn#8d52a951` does start with
+  flags. Check the wire bytes before trusting a signature.
 - Auth keys must survive TCP reconnects: cache them by key id, or a reconnecting
   client's first encrypted packet looks like garbage.
 - Signed fields (RSA signature, DH answer, client DH) cover only the serialised

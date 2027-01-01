@@ -3,10 +3,15 @@
 Snapgram keeps the Telegram client UI and protocol, but talks to our own
 backend instead of Telegram's. This directory is that backend.
 
-Status: **M0 and M1 done.** A real MTProto 2.0 client completes the
+Status: **M0, M1 and the auth flow are done.** A real MTProto 2.0 client completes the
 Diffie-Hellman handshake, then reads `help.getConfig`, `updates.getState`,
 `users.getUsers`, `updates.getDifference` and `messages.getDialogs` from us and
 decodes the replies (verified with Telethon, an independent implementation).
+Login is ours: `auth.sendCode` takes an email where Telegram takes a phone
+number, the code is generated and delivered by `accounts.py`, and `auth.signIn`
+mints an account with a Snapgram Number as its user id. Logged-out requests and
+bad codes answer real `rpc_error`s (`PHONE_CODE_INVALID`, `PHONE_CODE_EXPIRED`).
+
 Every other RPC answers a named `rpc_error` until its milestone lands — see
 `docs/snapgram-backend.md`.
 
@@ -30,6 +35,7 @@ public half. `server/keys/` is git-ignored on purpose.
 ```bash
 python3 tests/test_m0_handshake.py   # handshake + encrypted ping/pong
 python3 tests/test_m1_rpcs.py        # config, state, users, dialogs
+python3 tests/test_auth_flow.py      # email -> code -> Snapgram Number
 python3 tests/test_tl_encoding.py    # our TL bytes == Telethon's TL bytes
 ```
 
@@ -66,7 +72,8 @@ is reachable from the phone, otherwise the app cannot log in at all.
 | `session.py` | encrypted framing, containers, ping/pong, `rpc_error` |
 | `tltypes.py` | TL objects as data: constructors, flags words, vectors |
 | `rpc.py` | request unwrapping, RPC handlers, seeded store |
+| `accounts.py` | email sign-up, login codes, Snapgram Number allocation |
 | `transport.py` | abridged, intermediate and full TCP transports |
 
-Not implemented: obfuscated2 (only used for MTProxy), auth (`auth.sendCode`
-and friends), messaging, media and updates fan-out.
+Not implemented: obfuscated2 (only used for MTProxy), messaging, media and
+updates fan-out.

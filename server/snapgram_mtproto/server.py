@@ -14,6 +14,7 @@ import logging
 
 from . import keys, transport
 from .handshake import Handshake, HandshakeError
+from .accounts import Accounts
 from .rpc import Rpc, Store
 from .session import Session
 
@@ -124,7 +125,11 @@ def main():
                         help='host handed to clients in help.getConfig')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
-    store = Store(host=args.public_host, port=args.port)
+    # Until SMPail exists the code goes to the log; that is also how the
+    # development builds read it.
+    accounts = Accounts(deliver_code=lambda who, code:
+                        log.info('login code for %s is %s', who, code))
+    store = Store(host=args.public_host, port=args.port, accounts=accounts)
     asyncio.run(run(args.host, args.port, keys.load_or_create(args.key), store))
 
 

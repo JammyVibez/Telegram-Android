@@ -146,6 +146,16 @@ define('updates.state', 0xA56C2A3E,
        ('pts', 'int'), ('qts', 'int'), ('date', 'int'), ('seq', 'int'),
        ('unread_count', 'int'))
 
+define('auth.sentCodeTypeSms', 0xC000BBA2, ('length', 'int'))
+
+define('auth.sentCode', 0x5E002502,
+       ('flags', 'flagset'), ('type', 'auth.sentCodeTypeSms'),
+       ('phone_code_hash', 'string'))
+
+define('auth.authorization', 0x2EA2C0D4, ('flags', 'flagset'), ('user', 'user'))
+
+define('auth.loggedOut', 0xC3A2835F, ('flags', 'flagset'))
+
 define('updates.differenceEmpty', 0x5D75A138, ('date', 'int'), ('seq', 'int'))
 
 define('peerUser', 0x59511722, ('user_id', 'long'))

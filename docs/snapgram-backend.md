@@ -82,8 +82,11 @@ work against an independent client.
 are serialised per client layer (233 Telethon, 237 this Android client). Still
 missing for the stock UI to boot: `help.getNearestDc`,
 `contacts.getContacts`, `messages.getPinnedDialogs`, `users.getFullUser` and
-`account.updateNotifySettings`. What is left after that is the messaging
-surface.
+`account.updateNotifySettings`. Login is ours: `auth.sendCode`/`auth.signIn` accept an email, deliver a code
+(`server/snapgram_mtproto/accounts.py`) and mint a Snapgram Number as the account
+id, so the stock login screens work without Telegram's servers.
+
+What is left after that is the messaging surface.
 
 M0–M2 is the honest "it works" point for a chat product. M3+ is where the long
 tail lives: each Telegram feature is more TL surface plus semantics.
