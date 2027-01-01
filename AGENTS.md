@@ -72,6 +72,15 @@ Protocol rules learned the hard way, keep them in mind:
 - `auth.sendCode#a677244f` has **no** `flags` field (phone, api_id, api_hash,
   settings) in both layers 233 and 237; `auth.signIn#8d52a951` does start with
   flags. Check the wire bytes before trusting a signature.
+- `true`-typed flags occupy no bytes: set the bit in the flags word and write
+  nothing (our first `message` encoding emitted a stray `boolTrue`).
+- `updates` carries `Vector<Update>`, so encode each update first and write a
+  vector of `raw` items; `updateNewMessage` has no flags field.
+- `contacts.contact` is `0x145ade0b`; `messages.messages` is `0x1d73e7ea` with a
+  `topics` vector before `chats`; `messages.peerDialogs` is `0x3371c354`.
+- Request layouts that matter: `sendMessage` = flags, peer, message, random_id;
+  `getHistory` = peer then six ints and a long hash; `readHistory` = peer,
+  max_id. `auth.sendCode` has no flags field.
 - Auth keys must survive TCP reconnects: cache them by key id, or a reconnecting
   client's first encrypted packet looks like garbage.
 - Signed fields (RSA signature, DH answer, client DH) cover only the serialised

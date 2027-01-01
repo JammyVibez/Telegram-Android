@@ -84,6 +84,10 @@ class Accounts:
             self._by_identifier[identifier] = account
         return account
 
+    def last_code(self, identifier):
+        pending = self._pending.get((identifier or '').strip().lower())
+        return None if pending is None else pending.code
+
     def find(self, identifier):
         return self._by_identifier.get((identifier or '').strip().lower())
 
@@ -92,6 +96,9 @@ class Accounts:
             if account.number == number:
                 return account
         return None
+
+    def everyone(self):
+        return sorted(self._by_identifier.values(), key=lambda a: a.number)
 
     def _allocate_number(self):
         number = self._next_number

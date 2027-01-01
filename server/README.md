@@ -3,10 +3,17 @@
 Snapgram keeps the Telegram client UI and protocol, but talks to our own
 backend instead of Telegram's. This directory is that backend.
 
-Status: **M0, M1 and the auth flow are done.** A real MTProto 2.0 client completes the
+Status: **M0, M1, auth and M2 messaging are done.** A real MTProto 2.0 client completes the
 Diffie-Hellman handshake, then reads `help.getConfig`, `updates.getState`,
 `users.getUsers`, `updates.getDifference` and `messages.getDialogs` from us and
 decodes the replies (verified with Telethon, an independent implementation).
+Messaging works: `contacts.getContacts`, `messages.sendMessage`,
+`messages.getHistory`, `messages.readHistory`, `messages.getPinnedDialogs` and
+`help.getNearestDc` are served, so two accounts can find each other, talk, and
+see unread counters clear. `messaging.py` holds conversations and Snaps
+(messages with a lifetime), `nearby.py` holds the proximity index for adding
+friends who are close by.
+
 Login is ours: `auth.sendCode` takes an email where Telegram takes a phone
 number, the code is generated and delivered by `accounts.py`, and `auth.signIn`
 mints an account with a Snapgram Number as its user id. Logged-out requests and
@@ -36,6 +43,9 @@ public half. `server/keys/` is git-ignored on purpose.
 python3 tests/test_m0_handshake.py   # handshake + encrypted ping/pong
 python3 tests/test_m1_rpcs.py        # config, state, users, dialogs
 python3 tests/test_auth_flow.py      # email -> code -> Snapgram Number
+python3 tests/test_m2_messaging.py   # two accounts send, read, clear unread
+python3 tests/test_snaps.py          # Snaps expire for both sides
+python3 tests/test_nearby.py         # proximity matching
 python3 tests/test_tl_encoding.py    # our TL bytes == Telethon's TL bytes
 ```
 
@@ -73,6 +83,8 @@ is reachable from the phone, otherwise the app cannot log in at all.
 | `tltypes.py` | TL objects as data: constructors, flags words, vectors |
 | `rpc.py` | request unwrapping, RPC handlers, seeded store |
 | `accounts.py` | email sign-up, login codes, Snapgram Number allocation |
+| `messaging.py` | conversations, read state and Snaps that expire |
+| `nearby.py` | location buckets and haversine matching for nearby friends |
 | `transport.py` | abridged, intermediate and full TCP transports |
 
 Not implemented: obfuscated2 (only used for MTProxy), messaging, media and

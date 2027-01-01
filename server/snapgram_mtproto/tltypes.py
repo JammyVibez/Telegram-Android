@@ -83,6 +83,8 @@ def _write_object(writer, name, values, layer):
         value = values.get(field, default)
         if bit is not None and value is None:
             continue
+        if bit is not None and ftype == 'bool':
+            continue  # true-typed flags travel only in the flags word
         _write(writer, ftype, value, layer)
 
 
@@ -145,6 +147,33 @@ define('config', 0xCC1A241E,
 define('updates.state', 0xA56C2A3E,
        ('pts', 'int'), ('qts', 'int'), ('date', 'int'), ('seq', 'int'),
        ('unread_count', 'int'))
+
+define('contacts.contact', 0x145ADE0B, ('user_id', 'long'), ('mutual', 'bool'))
+
+define('contacts.contacts', 0xEAE87E42,
+       ('contacts', ('vector', 'contacts.contact')), ('saved_count', 'int'),
+       ('users', ('vector', 'user')))
+
+define('messages.messages', 0x1D73E7EA,
+       ('messages', ('vector', 'message')), ('topics', ('vector', 'forumTopic')),
+       ('chats', ('vector', 'chat')), ('users', ('vector', 'user')))
+
+define('messages.peerDialogs', 0x3371C354,
+       ('dialogs', ('vector', 'dialog')), ('messages', ('vector', 'message')),
+       ('chats', ('vector', 'chat')), ('users', ('vector', 'user')),
+       ('state', 'raw'))
+
+define('messages.affectedMessages', 0x84D19185, ('pts', 'int'), ('pts_count', 'int'))
+
+define('help.nearestDc', 0x8E1A1775, ('country', 'string'), ('this_dc', 'int'),
+       ('nearest_dc', 'int'))
+
+define('updateNewMessage', 0x1F2B0AFD, ('message', 'message'), ('pts', 'int'),
+       ('pts_count', 'int'))
+
+define('updates', 0x74AE4240,
+       ('updates', ('vector', 'raw')), ('users', ('vector', 'user')),
+       ('chats', ('vector', 'chat')), ('date', 'int'), ('seq', 'int'))
 
 define('auth.sentCodeTypeSms', 0xC000BBA2, ('length', 'int'))
 

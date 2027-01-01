@@ -9,6 +9,7 @@ import time
 
 from . import tltypes
 from .accounts import AccountsError
+from .messaging import Conversations
 from .tl import Reader
 
 INVOKE_WITH_LAYER = 0xDA9B0D0D
@@ -18,6 +19,17 @@ MSGS_ACK = 0x62D6B459
 GET_CONFIG = 0xC4F9186B
 UPDATES_GET_STATE = 0xEDD4882A
 MESSAGES_GET_DIALOGS = 0xA0F4CB4F
+HELP_GET_NEAREST_DC = 0x1FB33026
+CONTACTS_GET_CONTACTS = 0x5DD69E12
+MESSAGES_GET_PINNED_DIALOGS = 0xD6B94DF2
+MESSAGES_SEND_MESSAGE = 0xFEF48F62
+MESSAGES_GET_HISTORY = 0x4423E6C5
+MESSAGES_READ_HISTORY = 0x0E306D3A
+
+INPUT_PEER_SELF = 0x7DA07EC9
+INPUT_PEER_EMPTY = 0x7F3B18EA
+INPUT_PEER_USER = (0xDDE8A54C, 0x7B8E7DE6)
+
 AUTH_SEND_CODE = 0xA677244F
 AUTH_SIGN_IN = 0x8D52A951
 AUTH_LOG_OUT = 0x3E72BA19
@@ -43,11 +55,17 @@ CONFIG_VALUES = dict(
     caption_length_max=1024, message_length_max=4096, webfile_dc_id=2)
 
 
+def _skip(reader):
+    reader.uint32()
+    raise AccountsError(400, 'REPLY_NOT_SUPPORTED')
+
+
 class Store:
     """Seeded stand-in for the Snapgram database."""
 
     def __init__(self, host='127.0.0.1', port=8443, dc_id=2, accounts=None):
         self.accounts = accounts
+        self.conversations = Conversations()
         self.host = host
         self.port = port
         self.dc_id = dc_id
@@ -88,7 +106,28 @@ class Store:
                 found.append(known[user_id])
         return tltypes.vector('user', found, layer)
 
-    def dialogs(self, layer):
+    def conversations_dialogs(self, owner, layer):
+        """Dialogs built from real conversations, newest first."""
+        dialogs, messages, users = [], [], []
+        for peer in self.conversations.peers(owner):
+            last = self.conversations.last_message(owner, peer)
+            if last is None:
+                continue
+            dialogs.append({'peer': {'user_id': peer}, 'top_message': last.id,
+                            'read_inbox_max_id': last.id,
+                            'read_outbox_max_id': last.id,
+                            'unread_count': self.conversations.unread(owner, peer),
+                            'unread_mentions_count': 0,
+                            'unread_reactions_count': 0,
+                            'unread_poll_votes_count': 0,
+                            'notify_settings': {}})
+            messages.append(last.to_tl(owner))
+            account = self.accounts.by_number(peer) if self.accounts else None
+            users.append(account.to_tl() if account else {'id': peer,
+                                                          'first_name': 'Snapgram'})
+        return dialogs, messages, users
+
+    def dialogs(self, layer, account=None):
         messages = [{'id': m['id'], 'peer_id': {'user_id': m['peer']},
                      'date': m['date'], 'message': m['text']} for m in self.messages]
         top = max((m['id'] for m in self.messages), default=0)
@@ -97,9 +136,18 @@ class Store:
                   'unread_count': 0, 'unread_mentions_count': 0,
                   'unread_reactions_count': 0, 'unread_poll_votes_count': 0,
                   'notify_settings': {}}
+        users = [self.self_user, self.peer]
+        dialogs = [dialog]
+        if account is not None:
+            mine, my_messages, my_users = self.conversations_dialogs(account['id'], layer)
+            dialogs = mine + dialogs
+            messages = my_messages + messages
+            users = my_users + [self.peer]
+            if account not in users:
+                users.insert(0, account)
         return tltypes.encode('messages.dialogs', {
-            'dialogs': [dialog], 'messages': messages, 'chats': [],
-            'users': [self.self_user, self.peer]}, layer)
+            'dialogs': dialogs, 'messages': messages, 'chats': [],
+            'users': users}, layer)
 
 
 class Rpc:
@@ -117,6 +165,83 @@ class Rpc:
             result = _rpc_error(error.code, error.message, layer)
         return tltypes.encode('rpc_result', {'req_msg_id': req_msg_id,
                                              'result': result}, layer), layer
+
+    def _require_account(self):
+        if self.account is None:
+            raise AccountsError(401, 'AUTH_KEY_UNREGISTERED')
+        return self.account
+
+    def _contacts(self, layer):
+        me = self._require_account()
+        contacts, users = [], []
+        if self.store.accounts is not None:
+            for account in self.store.accounts.everyone():
+                if account.number == me['id']:
+                    continue
+                contacts.append({'user_id': account.number, 'mutual': True})
+                users.append(account.to_tl())
+        return tltypes.encode('contacts.contacts', {
+            'contacts': contacts, 'saved_count': len(contacts),
+            'users': users}, layer)
+
+    def _peer(self, reader):
+        me = self._require_account()
+        ctor = reader.uint32()
+        if ctor == INPUT_PEER_SELF:
+            return me['id']
+        if ctor in INPUT_PEER_USER:
+            peer = reader.int64()
+            reader.int64()  # access_hash
+            return peer
+        raise AccountsError(400, 'PEER_ID_INVALID')
+
+    def _send_message(self, query, layer):
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        flags = reader.uint32()
+        peer = self._peer(reader)
+        if flags & 1:
+            _skip(reader)  # reply_to is a boxed object; we keep no threads yet
+        text = reader.tl_bytes().decode('utf-8')
+        message = self.store.conversations.send(me['id'], peer, text)
+        if self.store.accounts is not None and self.store.accounts.by_number(peer) is None:
+            raise AccountsError(400, 'PEER_ID_INVALID')
+        update = tltypes.encode('updateNewMessage', {
+            'message': message.to_tl(me['id']), 'pts': message.id,
+            'pts_count': 1}, layer)
+        users = [me]
+        peer_account = self.store.accounts.by_number(peer) if self.store.accounts else None
+        if peer_account is not None:
+            users.append(peer_account.to_tl())
+        return tltypes.encode('updates', {
+            'updates': [update], 'users': users, 'chats': [],
+            'date': message.date, 'seq': 0}, layer)
+
+    def _history(self, query, layer):
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        peer = self._peer(reader)
+        result = []
+        for message in self.store.conversations.history(me['id'], peer, limit=50):
+            result.append(message.to_tl(me['id']))
+        users = [me]
+        peer_account = self.store.accounts.by_number(peer) if self.store.accounts else None
+        if peer_account is not None:
+            users.append(peer_account.to_tl())
+        return tltypes.encode('messages.messages', {
+            'messages': result, 'topics': [], 'chats': [], 'users': users}, layer)
+
+    def _read_history(self, query, layer):
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        peer = self._peer(reader)
+        count = self.store.conversations.mark_read(me['id'], peer)
+        return tltypes.encode('messages.affectedMessages', {
+            'pts': self.store.conversations.last_message(me['id'], peer).id
+            if count else 0, 'pts_count': count}, layer)
 
     def _dispatch(self, query, layer):
         ctor = int.from_bytes(query[:4], 'little')
@@ -138,7 +263,23 @@ class Rpc:
         if ctor == UPDATES_GET_STATE:
             return self.store.state(layer)
         if ctor == MESSAGES_GET_DIALOGS:
-            return self.store.dialogs(layer)
+            return self.store.dialogs(layer, self.account)
+        if ctor == HELP_GET_NEAREST_DC:
+            return tltypes.encode('help.nearestDc', {
+                'country': 'SG', 'this_dc': self.store.dc_id,
+                'nearest_dc': self.store.dc_id}, layer)
+        if ctor == CONTACTS_GET_CONTACTS:
+            return self._contacts(layer)
+        if ctor == MESSAGES_GET_PINNED_DIALOGS:
+            return tltypes.encode('messages.peerDialogs', {
+                'dialogs': [], 'messages': [], 'chats': [], 'users': [],
+                'state': self.store.state(layer)}, layer)
+        if ctor == MESSAGES_SEND_MESSAGE:
+            return self._send_message(query, layer)
+        if ctor == MESSAGES_GET_HISTORY:
+            return self._history(query, layer)
+        if ctor == MESSAGES_READ_HISTORY:
+            return self._read_history(query, layer)
         if ctor == USERS_GET_USERS:
             return self.store.users(query, layer, self.account)
         if ctor == UPDATES_GET_DIFFERENCE:
