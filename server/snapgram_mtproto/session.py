@@ -10,6 +10,7 @@ MSG_CONTAINER = 0x73f1f8dc
 NEW_SESSION_CREATED = 0x9ec20908
 RPC_ERROR = 0x2144ca19
 PING = 0x7abe77ec
+MSGS_ACK = 0x62d6b459
 PONG = 0x347773c5
 GET_FUTURE_SALTS = 0x0af018f1
 DESTROY_SESSION = 0xe7512126
@@ -17,6 +18,11 @@ DESTROY_SESSION = 0xe7512126
 # Monotonic-ish message ids: MTProto wants 2^32 * unix_time, and the low bits
 # must stay even for content-related messages.
 _msg_counter = 0
+
+
+def server_msg_id():
+    """Server messages must carry an odd id; clients reject even ones."""
+    return next_msg_id() | 1
 
 
 def next_msg_id():
@@ -56,7 +62,7 @@ class Session:
         plain = (Writer()
                  .raw(salt or self.salt)
                  .raw(self.session_id)
-                 .int64(next_msg_id())
+                 .int64(server_msg_id())
                  .int32(seq_no)
                  .int32(len(body))
                  .raw(body)
@@ -108,7 +114,9 @@ class Session:
         if constructor == DESTROY_SESSION:
             # Telegram acknowledges a session teardown with new_session_created.
             return Writer().uint32(NEW_SESSION_CREATED).build()
-        return self.on_rpc(body)
+        if constructor == MSGS_ACK:
+            return b''
+        return self.on_rpc(body, msg_id)
 
     def rpc_error(self, code, text):
         return (Writer().uint32(RPC_ERROR).int32(code).tl_bytes(text.encode()).build())
@@ -117,7 +125,7 @@ class Session:
 def _container(replies):
     writer = Writer().uint32(MSG_CONTAINER).int32(len(replies))
     for reply in replies:
-        writer.int64(next_msg_id()).int32(1).int32(len(reply)).raw(reply)
+        writer.int64(server_msg_id()).int32(1).int32(len(reply)).raw(reply)
     return writer.build()
 
 

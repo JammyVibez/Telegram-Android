@@ -55,15 +55,19 @@ def rsa_decrypt(cipher_text, private_key):
 
 
 def msg_key(plaintext, auth_key, server_to_client):
-    """MTProto 2.0 message key: bytes 8..24 of SHA256(auth_key[88:120] + payload)."""
-    digest = hashlib.sha256(auth_key[88:120] + plaintext).digest()
-    return digest[8:24]
+    """MTProto 2.0 message key: bytes 8..24 of SHA256(auth_key shift + payload).
+
+    Client-to-server hashes auth_key[88:120], server-to-client auth_key[96:128];
+    getting this wrong is only visible against a real client.
+    """
+    offset = 96 if server_to_client else 88
+    return hashlib.sha256(auth_key[offset:offset + 32] + plaintext).digest()[8:24]
 
 
 def _message_aes_key_iv(msg_key_bytes, auth_key, server_to_client):
-    x, y = (8, 0) if server_to_client else (0, 8)
+    x = 8 if server_to_client else 0
     sha_a = hashlib.sha256(msg_key_bytes + auth_key[x:x + 36]).digest()
-    sha_b = hashlib.sha256(auth_key[y:y + 36] + msg_key_bytes).digest()
+    sha_b = hashlib.sha256(auth_key[40 + x:76 + x] + msg_key_bytes).digest()
     key = sha_a[:8] + sha_b[8:24] + sha_a[24:32]
     iv = sha_b[:8] + sha_a[8:24] + sha_b[24:32]
     return key, iv
@@ -79,6 +83,6 @@ def decrypt_message(cipher_text, auth_key, msg_key_bytes, server_to_client=False
     """Decrypts a message; msg_key travels in the header, key directions differ."""
     key, iv = _message_aes_key_iv(msg_key_bytes, auth_key, server_to_client)
     plaintext = ige_decrypt(cipher_text, key, iv)
-    if hashlib.sha256(auth_key[88:120] + plaintext).digest()[8:24] != msg_key_bytes:
+    if msg_key(plaintext, auth_key, server_to_client) != msg_key_bytes:
         raise ValueError('message key mismatch')
     return plaintext

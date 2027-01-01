@@ -60,6 +60,17 @@ list and pinned RSA key at our host (dry run by default, `--revert` undoes it).
 Protocol rules learned the hard way, keep them in mind:
 
 - TL constructor ids are unsigned: serialise with `<I`, not `<i`.
+- MTProto 2.0 message keys are direction specific: client→server hashes
+  `auth_key[88:120]` and uses `x=0`, server→client hashes `auth_key[96:128]`
+  and uses `x=8`. A self-consistent-but-wrong pair passes our own tests and
+  fails every real client.
+- Server message ids must be odd; clients drop even ones.
+- `invokeWithLayer` is `layer:int query:!X` (layer first) and is wrapped around
+  `initConnection`, which is wrapped around the real request.
+- Recent layers carry two flag words (`flags`, `flags2`) at the start of `user`
+  and `message`.
+- Auth keys must survive TCP reconnects: cache them by key id, or a reconnecting
+  client's first encrypted packet looks like garbage.
 - Signed fields (RSA signature, DH answer, client DH) cover only the serialised
   object, not the block padding that AES-IGE adds.
 - `server_DH_inner_data` field order is `g`, `dh_prime`, `g_a`.

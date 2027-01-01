@@ -3,11 +3,16 @@
 Snapgram keeps the Telegram client UI and protocol, but talks to our own
 backend instead of Telegram's. This directory is that backend.
 
-Status: **M0 done.** A real MTProto 2.0 client completes the full
-Diffie-Hellman handshake against this server, and encrypted messages
-round-trip (verified with Telethon, an independent implementation). RPCs other
-than ping/pong answer `rpc_error` until their milestone lands — see
+Status: **M0 and M1 done.** A real MTProto 2.0 client completes the
+Diffie-Hellman handshake, then reads `help.getConfig`, `updates.getState`,
+`users.getUsers`, `updates.getDifference` and `messages.getDialogs` from us and
+decodes the replies (verified with Telethon, an independent implementation).
+Every other RPC answers a named `rpc_error` until its milestone lands — see
 `docs/snapgram-backend.md`.
+
+Layers: replies are serialized per client layer, read from `invokeWithLayer`.
+Specs for layer 233 (Telethon) and layer 237 (this Android client) differ where
+Telegram changed constructors, e.g. `messages.dialogs`.
 
 ## Run
 
@@ -23,12 +28,12 @@ public half. `server/keys/` is git-ignored on purpose.
 ## Verify
 
 ```bash
-python3 tests/test_m0_handshake.py
+python3 tests/test_m0_handshake.py   # handshake + encrypted ping/pong
+python3 tests/test_m1_rpcs.py        # config, state, users, dialogs
+python3 tests/test_tl_encoding.py    # our TL bytes == Telethon's TL bytes
 ```
 
-The test starts the server on a random port, has Telethon register our public
-key, runs `do_authentication()`, then sends an encrypted ping and expects a
-pong. It prints `M0 PASSED`.
+Each test starts the server on a random port and drives it with Telethon.
 
 ## Point the Android app at it
 
@@ -59,6 +64,9 @@ is reachable from the phone, otherwise the app cannot log in at all.
 | `keys.py` | RSA identity: generation, PEM, client-compatible fingerprint |
 | `handshake.py` | `req_pq_multi` → `req_DH_params` → `set_client_DH_params` |
 | `session.py` | encrypted framing, containers, ping/pong, `rpc_error` |
+| `tltypes.py` | TL objects as data: constructors, flags words, vectors |
+| `rpc.py` | request unwrapping, RPC handlers, seeded store |
 | `transport.py` | abridged, intermediate and full TCP transports |
 
-Not implemented: obfuscated2 (only used for MTProxy) and every high-level RPC.
+Not implemented: obfuscated2 (only used for MTProxy), auth (`auth.sendCode`
+and friends), messaging, media and updates fan-out.

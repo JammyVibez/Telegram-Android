@@ -77,8 +77,10 @@ async def main():
     telethon_rsa.add_key(keys.public_pem(rsa_key), old=False)
 
     async def on_client(reader, writer):
-        await server.serve_client(reader, writer, rsa_key)
+        await server.serve_client(reader, writer, rsa_key, store, auth_keys)
 
+    auth_keys = server.AuthKeys()
+    store = server.Store(host='127.0.0.1', port=443)
     srv = await asyncio.start_server(on_client, '127.0.0.1', 0)
     port = srv.sockets[0].getsockname()[1]
     LOG.info('test server on port %d', port)

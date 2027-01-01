@@ -75,7 +75,15 @@ Only 1 and 3 are blocking. 2 and 4 are already partly done in this fork.
 
 **M0 is done** (`server/`, verified against Telethon): the handshake, AES-IGE,
 MTProto 2.0 key derivation, auth key creation and encrypted message framing all
-work against an independent client. What is left is the RPC surface.
+work against an independent client.
+
+**M1 is partly done**: `help.getConfig`, `updates.getState`, `users.getUsers`,
+`updates.getDifference` and `messages.getDialogs` return valid data, and replies
+are serialised per client layer (233 Telethon, 237 this Android client). Still
+missing for the stock UI to boot: `help.getNearestDc`,
+`contacts.getContacts`, `messages.getPinnedDialogs`, `users.getFullUser` and
+`account.updateNotifySettings`. What is left after that is the messaging
+surface.
 
 M0–M2 is the honest "it works" point for a chat product. M3+ is where the long
 tail lives: each Telegram feature is more TL surface plus semantics.

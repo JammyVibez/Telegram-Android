@@ -9,10 +9,12 @@ Run with:  python3 -m snapgram_mtproto.server --port 8443
 
 import argparse
 import asyncio
+import hashlib
 import logging
 
 from . import keys, transport
 from .handshake import Handshake, HandshakeError
+from .rpc import Rpc, Store
 from .session import Session
 
 log = logging.getLogger('snapgram.mtproto')
@@ -36,32 +38,51 @@ def _next_msg_id():
     return int(time.time() * 2 ** 32)
 
 
+class AuthKeys:
+    """Auth keys survive TCP reconnects, as they must: clients keep the key."""
+
+    def __init__(self):
+        self._keys = {}
+
+    def add(self, auth_key):
+        self._keys[hashlib.sha1(auth_key).digest()[-8:]] = auth_key
+
+    def find(self, key_id):
+        return self._keys.get(key_id)
+
+
 class Connection:
-    def __init__(self, rsa_key):
+    def __init__(self, rsa_key, store, auth_keys):
         self.handshake = Handshake(rsa_key)
         self.session = None
+        self.rpc = Rpc(store)
+        self.auth_keys = auth_keys
 
     def feed(self, payload):
         if self.session is None:
+            known = self.auth_keys.find(payload[:8])
+            if known is not None:
+                self.session = Session(known, self._rpc)
+                return self.session.handle(payload)
             body = _unwrap_plain(payload)
             reply = self.handshake.handle(body)
             if reply is not None:
                 reply = _wrap_plain(reply)
             if self.handshake.auth_key is not None:
+                self.auth_keys.add(self.handshake.auth_key)
                 self.session = Session(self.handshake.auth_key, self._rpc)
                 log.info('auth key established (%d bytes)', len(self.handshake.auth_key))
             return reply
         return self.session.handle(payload)
 
-    def _rpc(self, body):
-        constructor = int.from_bytes(body[:4], 'little')
-        log.info('rpc %#010x not implemented yet', constructor)
-        return self.session.rpc_error(500, 'SNAPGRAM_NOT_IMPLEMENTED')
+    def _rpc(self, body, msg_id):
+        reply, self.rpc.layer = self.rpc.respond(body, msg_id)
+        return reply
 
 
-async def serve_client(reader, writer, rsa_key):
+async def serve_client(reader, writer, rsa_key, store, auth_keys):
     peer = writer.get_extra_info('peername')
-    connection = Connection(rsa_key)
+    connection = Connection(rsa_key, store, auth_keys)
     try:
         codec = await transport.negotiate(reader)
         log.info('client connected from %s using %s', peer, type(codec).__name__)
@@ -84,22 +105,27 @@ async def serve_client(reader, writer, rsa_key):
         log.info('client %s disconnected', peer)
 
 
-async def run(host, port, rsa_key):
+async def run(host, port, rsa_key, store=None, auth_keys=None):
+    store = store or Store(host='127.0.0.1', port=port)
+    auth_keys = auth_keys or AuthKeys()
     server = await asyncio.start_server(
-        lambda r, w: serve_client(r, w, rsa_key), host, port)
+        lambda r, w: serve_client(r, w, rsa_key, store, auth_keys), host, port)
     log.info('snapgram mtproto listening on %s:%d', host, port)
     async with server:
         await server.serve_forever()
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Snapgram MTProto server (M0)')
+    parser = argparse.ArgumentParser(description='Snapgram MTProto server (M0-M1)')
     parser.add_argument('--host', default='0.0.0.0')
     parser.add_argument('--port', type=int, default=8443)
     parser.add_argument('--key', default=str(keys.KEY_PATH))
+    parser.add_argument('--public-host', default='127.0.0.1',
+                        help='host handed to clients in help.getConfig')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
-    asyncio.run(run(args.host, args.port, keys.load_or_create(args.key)))
+    store = Store(host=args.public_host, port=args.port)
+    asyncio.run(run(args.host, args.port, keys.load_or_create(args.key), store))
 
 
 if __name__ == '__main__':
