@@ -1,4 +1,4 @@
-const CACHE = 'snapgram-v12';
+const CACHE = 'snapgram-v13';
 const ASSETS = [
   './', './index.html', './app.html', './styles.css', './app.css', './app.js', './app-app.js',
   './manifest.webmanifest', './assets/logo.svg', './assets/icon-192.png', './assets/icon-512.png',

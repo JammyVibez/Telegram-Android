@@ -1,7 +1,7 @@
 package org.telegram.ui;
 
 import android.content.Context;
-import android.graphics.Color;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -27,13 +27,13 @@ import org.telegram.snapgram.SnapgramSession;
  */
 public class SnapgramSignupActivity extends android.app.Activity {
 
-    private static final int COLOR_BG_TOP = 0xFF0B0714;
-    private static final int COLOR_BG_BOTTOM = 0xFF1B0E2C;
-    private static final int COLOR_VIOLET = 0xFF7C5CFF;
-    private static final int COLOR_PINK = 0xFFFF4D8D;
-    private static final int COLOR_TEXT = 0xFFF6F4FF;
-    private static final int COLOR_MUTED = 0xFFA9A2C7;
-    private static final int COLOR_FIELD = 0x14FFFFFF;
+    private static final int COLOR_BG_TOP = 0xFF000000;
+    private static final int COLOR_BG_BOTTOM = 0xFF0A0A0A;
+    private static final int COLOR_ACCENT = 0xFFFFFFFF;
+    private static final int COLOR_ON_ACCENT = 0xFF000000;
+    private static final int COLOR_TEXT = 0xFFFFFFFF;
+    private static final int COLOR_MUTED = 0xFFA6A6A6;
+    private static final int COLOR_FIELD = 0x12FFFFFF;
     private static final int COLOR_LINE = 0x2EFFFFFF;
 
     private EditText emailField;
@@ -90,12 +90,12 @@ public class SnapgramSignupActivity extends android.app.Activity {
 
         TextView mark = new TextView(this);
         mark.setText("S");
-        mark.setTextColor(Color.WHITE);
+        mark.setTextColor(COLOR_ON_ACCENT);
         mark.setTypeface(Typeface.DEFAULT_BOLD);
         mark.setTextSize(16);
         mark.setGravity(Gravity.CENTER);
-        GradientDrawable markBg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, new int[]{COLOR_VIOLET, COLOR_PINK});
+        GradientDrawable markBg = new GradientDrawable();
+        markBg.setColor(COLOR_ACCENT);
         markBg.setCornerRadius(dp(11));
         mark.setBackground(markBg);
         row.addView(mark, new LinearLayout.LayoutParams(dp(34), dp(34)));
@@ -167,7 +167,7 @@ public class SnapgramSignupActivity extends android.app.Activity {
         }
 
         errorView = new TextView(this);
-        errorView.setTextColor(0xFFFF8FA8);
+        errorView.setTextColor(COLOR_TEXT);
         errorView.setTextSize(13);
         errorView.setVisibility(View.GONE);
         LinearLayout.LayoutParams errorParams = new LinearLayout.LayoutParams(
@@ -177,12 +177,12 @@ public class SnapgramSignupActivity extends android.app.Activity {
 
         TextView submit = new TextView(this);
         submit.setText("Create my Snapgram");
-        submit.setTextColor(Color.WHITE);
+        submit.setTextColor(COLOR_ON_ACCENT);
         submit.setTypeface(Typeface.DEFAULT_BOLD);
         submit.setTextSize(16);
         submit.setGravity(Gravity.CENTER);
-        GradientDrawable submitBg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{COLOR_VIOLET, COLOR_PINK});
+        GradientDrawable submitBg = new GradientDrawable();
+        submitBg.setColor(COLOR_ACCENT);
         submitBg.setCornerRadius(dp(26));
         submit.setBackground(submitBg);
         submit.setClickable(true);
@@ -215,7 +215,7 @@ public class SnapgramSignupActivity extends android.app.Activity {
 
         TextView caption = new TextView(this);
         caption.setText("YOU'RE IN");
-        caption.setTextColor(0xFF4ED8A9);
+        caption.setTextColor(COLOR_MUTED);
         caption.setTypeface(Typeface.DEFAULT_BOLD);
         caption.setTextSize(12);
         caption.setLetterSpacing(0.12f);
@@ -252,16 +252,19 @@ public class SnapgramSignupActivity extends android.app.Activity {
 
         TextView done = new TextView(this);
         done.setText("Open Snapgram");
-        done.setTextColor(Color.WHITE);
+        done.setTextColor(COLOR_ON_ACCENT);
         done.setTypeface(Typeface.DEFAULT_BOLD);
         done.setTextSize(16);
         done.setGravity(Gravity.CENTER);
-        GradientDrawable doneBg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{COLOR_VIOLET, COLOR_PINK});
+        GradientDrawable doneBg = new GradientDrawable();
+        doneBg.setColor(COLOR_ACCENT);
         doneBg.setCornerRadius(dp(26));
         done.setBackground(doneBg);
         done.setClickable(true);
-        done.setOnClickListener(v -> finish());
+        done.setOnClickListener(v -> {
+            startActivity(new Intent(this, SnapgramHomeActivity.class));
+            finish();
+        });
         LinearLayout.LayoutParams doneParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
         doneParams.topMargin = dp(30);
@@ -288,7 +291,7 @@ public class SnapgramSignupActivity extends android.app.Activity {
     private EditText field(String hint, int inputType) {
         EditText input = new EditText(this);
         input.setHint(hint);
-        input.setHintTextColor(0xFF6F6890);
+        input.setHintTextColor(0xFF7A7A7A);
         input.setTextColor(COLOR_TEXT);
         input.setTextSize(15);
         input.setSingleLine(true);

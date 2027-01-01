@@ -43,14 +43,14 @@
   };
 
   const PEOPLE = [
-    { id: 'maya', name: 'Maya Chen', initial: 'M', hue: 'linear-gradient(140deg,#A9F5D6,#4ED8A9)', ink: '#0A2A20', last: 'sent a photo', time: '9:41', unread: 2, replies: ['haha yes!', 'sending you the shots now', 'ok but have you tried the new call quality?', 'haha'] },
-    { id: 'ava', name: 'Ava Lindqvist', initial: 'A', hue: 'linear-gradient(140deg,#FFD98A,#FFA86B)', ink: '#2A1602', last: 'that story was unreal', time: '9:38', unread: 0, replies: ['thank you!!', 'shot it on the new camera mode', 'we should shoot together this weekend'] },
-    { id: 'jonah', name: 'Jonah Park', initial: 'J', hue: 'linear-gradient(140deg,#C9B8FF,#8B6BFF)', ink: '#12082A', last: 'voice note · 0:12', time: '9:12', unread: 0, replies: ['listening now', 'ok that is a great idea', 'count me in'] },
-    { id: 'sara', name: 'Sara Okafor', initial: 'S', hue: 'linear-gradient(140deg,#FFB6CE,#FF5C93)', ink: '#2A0716', last: 'your number works', time: '8:54', unread: 1, replies: ['adding you now', 'the number thing is so much better', 'no more asking for digits'] },
-    { id: 'kai', name: 'Kai Mensah', initial: 'K', hue: 'linear-gradient(140deg,#9BE7FF,#3FB8F5)', ink: '#04212E', last: 'voice note · 0:34', time: '8:12', unread: 0, replies: ['sounds good', 'sending the file now', 'let us do 8pm'] },
-    { id: 'noah', name: 'Noah Silva', initial: 'N', hue: 'linear-gradient(140deg,#FFE28A,#FFB020)', ink: '#2A1A00', last: 'see you at 8', time: '7:58', unread: 0, replies: ['perfect', 'bringing the camera', 'see you there'] },
-    { id: 'lena', name: 'Lena Fischer', initial: 'L', hue: 'linear-gradient(140deg,#B9F5C9,#3FD98A)', ink: '#062A16', last: 'liked your story', time: '7:40', unread: 0, replies: ['that shot was gorgeous', 'teach me the filter', 'ok sending mine'] },
-    { id: 'snapgram', name: 'Snapgram', initial: 'S', hue: 'linear-gradient(140deg,#8B6BFF,#FF4D8D)', ink: '#fff', last: 'Your Snapgram Number is ready', time: '8:30', unread: 0, replies: ['Welcome to Snapgram! Tap a chat to start messaging.'] },
+    { id: 'maya', name: 'Maya Chen', initial: 'M', hue: 'linear-gradient(140deg,#E3E3E3,#B7B7B7)', ink: '#222222', last: 'sent a photo', time: '9:41', unread: 2, replies: ['haha yes!', 'sending you the shots now', 'ok but have you tried the new call quality?', 'haha'] },
+    { id: 'ava', name: 'Ava Lindqvist', initial: 'A', hue: 'linear-gradient(140deg,#DBDBDB,#B6B6B6)', ink: '#191919', last: 'that story was unreal', time: '9:38', unread: 0, replies: ['thank you!!', 'shot it on the new camera mode', 'we should shoot together this weekend'] },
+    { id: 'jonah', name: 'Jonah Park', initial: 'J', hue: 'linear-gradient(140deg,#C1C1C1,#7C7C7C)', ink: '#0D0D0D', last: 'voice note · 0:12', time: '9:12', unread: 0, replies: ['listening now', 'ok that is a great idea', 'count me in'] },
+    { id: 'sara', name: 'Sara Okafor', initial: 'S', hue: 'linear-gradient(140deg,#C7C7C7,#838383)', ink: '#101010', last: 'your number works', time: '8:54', unread: 1, replies: ['adding you now', 'the number thing is so much better', 'no more asking for digits'] },
+    { id: 'kai', name: 'Kai Mensah', initial: 'K', hue: 'linear-gradient(140deg,#D9D9D9,#A3A3A3)', ink: '#1C1C1C', last: 'voice note · 0:34', time: '8:12', unread: 0, replies: ['sounds good', 'sending the file now', 'let us do 8pm'] },
+    { id: 'noah', name: 'Noah Silva', initial: 'N', hue: 'linear-gradient(140deg,#E2E2E2,#B6B6B6)', ink: '#1C1C1C', last: 'see you at 8', time: '7:58', unread: 0, replies: ['perfect', 'bringing the camera', 'see you there'] },
+    { id: 'lena', name: 'Lena Fischer', initial: 'L', hue: 'linear-gradient(140deg,#E5E5E5,#B3B3B3)', ink: '#212121', last: 'liked your story', time: '7:40', unread: 0, replies: ['that shot was gorgeous', 'teach me the filter', 'ok sending mine'] },
+    { id: 'snapgram', name: 'Snapgram', initial: 'S', hue: 'linear-gradient(140deg,#7C7C7C,#777777)', ink: '#fff', last: 'Your Snapgram Number is ready', time: '8:30', unread: 0, replies: ['Welcome to Snapgram! Tap a chat to start messaging.'] },
   ];
 
   const screens = {
@@ -98,7 +98,7 @@
     wrap.innerHTML = '';
     const me = document.createElement('button');
     me.className = 'story story--me';
-    me.innerHTML = `<span class="story__ring"><span class="story__face" style="background:linear-gradient(140deg,#C9B8FF,#8B6BFF);color:#12082A">${(profile.name || 'You')[0].toUpperCase()}</span></span><span>You</span>`;
+    me.innerHTML = `<span class="story__ring"><span class="story__face" style="background:linear-gradient(140deg,#C1C1C1,#7C7C7C);color:#0D0D0D">${(profile.name || 'You')[0].toUpperCase()}</span></span><span>You</span>`;
     wrap.appendChild(me);
     PEOPLE.slice(0, 5).forEach((p) => {
       const el = document.createElement('button');

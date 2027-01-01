@@ -454,8 +454,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
-        if (savedInstanceState == null && !SnapgramId.hasProfile(this)) {
-            startActivity(new Intent(this, SnapgramSignupActivity.class));
+        if (handOffToSnapgram()) {
+            return;
         }
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
@@ -1119,6 +1119,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     public void removeOnUserLeaveHintListener(Runnable callback) {
         onUserLeaveHintListeners.remove(callback);
+    }
+
+    /** Snapgram owns the entry flow: its own account and backend, never Telegram's login. */
+    private boolean handOffToSnapgram() {
+        startActivity(new Intent(this, SnapgramId.hasProfile(this)
+                ? SnapgramHomeActivity.class
+                : SnapgramSignupActivity.class));
+        finish();
+        return true;
     }
 
     private BaseFragment getClientNotActivatedFragment() {

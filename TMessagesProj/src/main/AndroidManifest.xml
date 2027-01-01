@@ -214,6 +214,18 @@
         </activity-alias>
 
         <activity
+            android:name="org.telegram.ui.SnapgramHomeActivity"
+            android:theme="@style/Theme.Snapgram.Signup"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="org.telegram.ui.SnapgramChatActivity"
+            android:theme="@style/Theme.Snapgram.Signup"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="org.telegram.ui.SnapgramSignupActivity"
             android:theme="@style/Theme.Snapgram.Signup"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|smallestScreenSize|screenLayout"
