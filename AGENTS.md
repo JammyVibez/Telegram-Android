@@ -44,6 +44,13 @@ when a build is actually published next to the page.
 Serving: deploy `landing/` as the site root (or a static resource with base
 directory `landing`). The APK is served from `/apk/app.apk`.
 
+## Backend direction
+
+The full Telegram UI, unmodified, can only run against an MTProto server — see
+`docs/snapgram-backend.md` for the protocol surface, the client seams (native DC
+list, RSA key, auth) and the M0–M5 milestones. A REST backend cannot drive this
+client's screens.
+
 ## Build constraints in this sandbox
 
 There is **no JDK and no Android SDK**, so Android code cannot be compiled or
