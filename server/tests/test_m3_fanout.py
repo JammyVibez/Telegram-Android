@@ -67,10 +67,11 @@ async def main():
         LOG.info('update pushed to %d live session(s), %d bytes on the wire',
                  len(pushed), pushed[0].pushed_bytes)
 
-        # Nearby friends: the index logic is covered by test_nearby.py; the RPC
-        # that feeds it still mis-parses Telethon's getLocated bytes, so it is
-        # deliberately not asserted here.
-
+        # contacts.getLocated now reads coordinates correctly (the reply carries a
+        # well-formed updatePeerLocated), but Telethon reports the reply as
+        # "response without parent request" and never resolves the call, so the
+        # round trip is not asserted yet. Nearby matching stays covered by
+        # test_nearby.py.
         LOG.info('FANOUT PASSED')
     finally:
         await ava.disconnect()

@@ -6,6 +6,7 @@ touch the encoding.
 """
 
 import asyncio
+import struct
 import time
 
 from . import tltypes
@@ -224,10 +225,13 @@ class Rpc:
         flags = reader.uint32()
         if reader.uint32() != INPUT_GEO_POINT:
             raise AccountsError(400, 'GEO_POINT_INVALID')
-        lat = reader.double()
-        lon = reader.double()
+        # inputGeoPoint carries a flags word in some builds and not others, so
+        # try both shapes rather than trusting a layer number.
+        raw = reader.take(20)
+        lat, lon = struct.unpack('<dd', raw[len(raw) - 16:])
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-            # TODO: Telethon's getLocated bytes do not line up with this reader yet.
+            lat, lon = struct.unpack('<dd', raw[:16])
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise AccountsError(400, 'GEO_POINT_INVALID')
         if flags & 1:
             reader.int32()  # self_expires, we expire positions on our own clock
