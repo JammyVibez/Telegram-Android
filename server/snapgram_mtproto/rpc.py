@@ -237,6 +237,9 @@ class Rpc:
             raise AccountsError(400, 'GEO_POINT_INVALID')
         if flags & 1:
             reader.int32()  # self_expires, we expire positions on our own clock
+        return self._located_payload(me, lat, lon, layer)
+
+    def _located_payload(self, me, lat, lon, layer):
         self.store.locations.update(me['id'], lat, lon)
 
         peers, users = [], []
@@ -288,6 +291,18 @@ class Rpc:
             'date': message.date, 'seq': 0}, layer)
         self.store.live.push_to(peer, body)
         return body
+
+    def _nearby(self, query, layer):
+        """Our own nearby call: same answer as getLocated, fixed layout."""
+        me = self._require_account()
+        reader = Reader(query)
+        reader.uint32()
+        reader.uint32()  # flags
+        lat = reader.double()
+        lon = reader.double()
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise AccountsError(400, 'GEO_POINT_INVALID')
+        return self._located_payload(me, lat, lon, layer)
 
     def _send_snap(self, query, layer):
         """A Snap is our own method: Telegram's schema has nowhere to put a TTL."""
@@ -377,6 +392,8 @@ class Rpc:
             return self._read_history(query, layer)
         if ctor == SNAPGRAM_SEND_SNAP:
             return self._send_snap(query, layer)
+        if ctor == SNAPGRAM_NEARBY:
+            return self._nearby(query, layer)
         if ctor == USERS_GET_USERS:
             return self.store.users(query, layer, self.account)
         if ctor == UPDATES_GET_DIFFERENCE:

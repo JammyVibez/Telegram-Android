@@ -13,6 +13,9 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.snapgram.SnapgramNearbyClient;
+
 import java.util.List;
 
 /**
@@ -24,24 +27,10 @@ import java.util.List;
  */
 public class SnapgramNearbyActivity extends Activity implements LocationListener {
 
-    public interface NearbySource {
-        void lookup(double lat, double lon, Callback callback);
-    }
-
-    public interface Callback {
-        void onNearby(List<String> people);
-    }
-
     private static final int REQUEST_LOCATION = 7001;
 
     private TextView status;
     private LinearLayout results;
-    private static NearbySource source = (lat, lon, callback) -> callback.onNearby(java.util.Collections.emptyList());
-
-    public static void setSource(NearbySource nearbySource) {
-        source = nearbySource;
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -138,10 +127,18 @@ public class SnapgramNearbyActivity extends Activity implements LocationListener
         }
         status.setText(String.format(java.util.Locale.US, "Sharing from %.4f, %.4f",
                 location.getLatitude(), location.getLongitude()));
-        source.lookup(location.getLatitude(), location.getLongitude(), this::show);
+        SnapgramNearbyClient.lookup(location.getLatitude(), location.getLongitude(),
+                (people, error) -> AndroidUtilities.runOnUIThread(() -> {
+                    if (error != null) {
+                        status.setText("Nearby could not be reached: " + error);
+                        results.removeAllViews();
+                    } else {
+                        show(people);
+                    }
+                }));
     }
 
-    private void show(List<String> people) {
+    private void show(List<SnapgramNearbyClient.Person> people) {
         results.removeAllViews();
         if (people.isEmpty()) {
             TextView empty = SnapgramUi.text(this, "Nobody is sharing a position near you yet.", 15, SnapgramUi.MUTED);
@@ -149,8 +146,8 @@ public class SnapgramNearbyActivity extends Activity implements LocationListener
             results.addView(empty);
             return;
         }
-        for (String person : people) {
-            TextView row = SnapgramUi.text(this, person, 16, SnapgramUi.TEXT);
+        for (SnapgramNearbyClient.Person person : people) {
+            TextView row = SnapgramUi.text(this, person.label(), 16, SnapgramUi.TEXT);
             row.setPadding(dp(16), dp(14), dp(16), dp(14));
             row.setBackground(SnapgramUi.outlined(this, SnapgramUi.SURFACE, 14));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(

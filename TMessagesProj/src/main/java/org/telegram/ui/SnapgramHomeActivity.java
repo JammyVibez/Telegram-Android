@@ -113,6 +113,14 @@ public class SnapgramHomeActivity extends Activity {
         TextView start = SnapgramUi.button(this, "Start");
         start.setOnClickListener(view -> startChat(numberField.getText().toString()));
         composer.addView(start);
+
+        TextView nearby = SnapgramUi.button(this, "People nearby");
+        nearby.setOnClickListener(view ->
+                startActivity(new Intent(this, SnapgramNearbyActivity.class)));
+        LinearLayout.LayoutParams nearbyParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nearbyParams.topMargin = SnapgramUi.dp(this, 12);
+        root.addView(nearby, nearbyParams);
         root.addView(composer);
 
         status = SnapgramUi.text(this, "", 13, SnapgramUi.MUTED);
