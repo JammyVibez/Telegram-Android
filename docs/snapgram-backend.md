@@ -73,6 +73,10 @@ Only 1 and 3 are blocking. 2 and 4 are already partly done in this fork.
 | M4 | `updates.getDifference`, presence, typing, read receipts | no drift after reconnect |
 | M5 | groups/channels, then calls | feature parity |
 
+**M0 is done** (`server/`, verified against Telethon): the handshake, AES-IGE,
+MTProto 2.0 key derivation, auth key creation and encrypted message framing all
+work against an independent client. What is left is the RPC surface.
+
 M0–M2 is the honest "it works" point for a chat product. M3+ is where the long
 tail lives: each Telegram feature is more TL surface plus semantics.
 
@@ -91,3 +95,6 @@ project, and calls add a separate stack (WebRTC signalling + TURN).
   Supabase backend, with a deliberately small feature set.
 - Choosing between "Telegram UI on Telegram servers" and "Snapgram screens on our
   backend" is the open product decision until M2 lands.
+- The stock client can already be retargeted at our server with
+  `server/point_client_at_snapgram.py`; it will complete the handshake and then
+  stall on the first RPC that is still unimplemented.

@@ -51,6 +51,20 @@ The full Telegram UI, unmodified, can only run against an MTProto server — see
 list, RSA key, auth) and the M0–M5 milestones. A REST backend cannot drive this
 client's screens.
 
+`server/` holds our MTProto server. M0 is done and tested: Telethon completes
+the handshake and an encrypted ping/pong round-trips
+(`python3 server/tests/test_m0_handshake.py`). Auth keys live in
+`server/keys/` and are git-ignored — never commit the private key; clients pin
+its public half. `server/point_client_at_snapgram.py` retargets the native DC
+list and pinned RSA key at our host (dry run by default, `--revert` undoes it).
+Protocol rules learned the hard way, keep them in mind:
+
+- TL constructor ids are unsigned: serialise with `<I`, not `<i`.
+- Signed fields (RSA signature, DH answer, client DH) cover only the serialised
+  object, not the block padding that AES-IGE adds.
+- `server_DH_inner_data` field order is `g`, `dh_prime`, `g_a`.
+- Fingerprints hash the TL-serialised modulus and exponent, not the DER.
+
 ## Build constraints in this sandbox
 
 There is **no JDK and no Android SDK**, so Android code cannot be compiled or
